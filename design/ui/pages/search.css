@@ -1,0 +1,173 @@
+/*
+ * Search the archive — proposal for src/ui/search/search.css
+ * A prominent query field, a quiet refine row, results as a list of cards on
+ * the left and the note viewer as a framed pane on the right.
+ */
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-8);
+}
+
+h1 {
+  margin-bottom: var(--space-1);
+}
+
+/* The folder line: a quiet bar with its buttons on the right. */
+.folder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  margin: var(--space-4) 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.folder p {
+  margin: 0 auto 0 0;
+}
+
+.query {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.query input[type='search'] {
+  flex: 1 1 320px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-lg);
+  font-size: var(--fs-lg);
+  box-shadow: var(--shadow-1);
+}
+
+/* The second row narrows the results: smaller than the query itself. */
+.query.refine {
+  margin-top: 0;
+}
+
+.query.refine input[type='search'] {
+  min-height: var(--control-h-sm);
+  border-radius: var(--radius);
+  font-size: var(--fs-md);
+  box-shadow: none;
+}
+
+.query select,
+.query input[type='text'],
+.query input[type='date'] {
+  width: auto;
+  min-height: var(--control-h-sm);
+  font-size: var(--fs-md);
+}
+
+.query .check {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-4);
+  margin-top: var(--space-3);
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hits {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hits li {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease);
+}
+
+.hits li:hover {
+  background: var(--surface);
+}
+
+.hits li.open {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: var(--accent-soft);
+}
+
+.hits .title {
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.hits .meta {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+}
+
+.hits .snippet {
+  margin: 6px 0 0;
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+
+.viewer {
+  position: sticky;
+  top: var(--space-3);
+  align-self: start;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-2);
+}
+
+.viewer header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.viewer header p {
+  flex: 1 1 auto;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.viewer header a {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+}
+
+/* The note renders as its own document (light), as today. */
+.viewer iframe {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 140px);
+  border: none;
+  background: #fff;
+}

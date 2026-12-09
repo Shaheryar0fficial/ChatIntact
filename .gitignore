@@ -1,0 +1,20 @@
+# Installed packages and build output
+**/node_modules/
+dist/
+coverage/
+.vite/
+
+# Logs, archives, environment files and signing keys
+*.log
+*.har
+*.crx
+*.pem
+.env
+.env.*
+.DS_Store
+
+# Working documents kept only on a local checkout
+/docs/spec.md
+/docs/TODO.md
+/docs/gemini-export-findings.md
+/docs/LAUNCH.md

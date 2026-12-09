@@ -1,0 +1,391 @@
+/*
+ * ChatIntact — progress / result panel on chat pages
+ * Loaded into the Shadow DOM of src/content/panel.tsx.
+ *
+ * Same class names and positions as today (.panel fixed bottom-right 16 px,
+ * z-index 2147483647, 320 px wide). Tokens are defined here for light and dark
+ * because the host page's styles never reach the shadow root.
+ *
+ *   ┌───────────────────────────────────────┐
+ *   │ ◆ ChatIntact                       ✕  │  header: logo (new) · h2 · close
+ *   │ ◌ Saving…                              │  running: spinner + state
+ *   │   Files: 6 of 11                       │           .files
+ *   │   ▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░                  │           .bar (new, optional)
+ *   └───────────────────────────────────────┘
+ *   ┌───────────────────────────────────────┐
+ *   │ ◆ ChatIntact                       ✕  │
+ *   │ ✓ Done: 170 messages, 11 files.        │  result: .ok line with a drawn check
+ *   │ Saved to Downloads:                    │  location label, muted
+ *   │ ┌ AI Chats/Gemini - … .zip ──────────┐ │  .path chip, mono
+ *   └───────────────────────────────────────┘
+ */
+
+:host {
+  all: initial;
+}
+
+:host {
+  /* Colour — light. ChatIntact brand. */
+  --bg: #ffffff;
+  --surface: #f6f7f9;
+  --surface-2: #eef0f3;
+  --text: #15171c;
+  --muted: #5a6170;
+  --border: #dde0e5;
+  --accent: #0a7655;
+  --accent-hover: #075e44;
+  --accent-soft: #e3f6ee;
+  --ok: #14773c;
+  --warn: #a35a00;
+  --warn-text: #7a3f00;
+  --error: #b42318;
+  --focus-ring: #0e9f72;
+
+  --shadow: 0 16px 40px rgb(16 24 40 / 0.16), 0 2px 8px rgb(16 24 40 / 0.08);
+  --font:
+    13px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :host {
+    /* Colour — dark. ChatIntact brand. */
+    --bg: #171a1f;
+    --surface: #20242b;
+    --surface-2: #2a2f37;
+    --text: #e8ebef;
+    --muted: #9ba3af;
+    --border: #353b45;
+    --accent: #45e0a8;
+    --accent-hover: #6ee9bd;
+    --accent-soft: #12322a;
+    --ok: #4ade80;
+    --warn: #f0a94b;
+    --warn-text: #f5cf97;
+    --error: #f48c7f;
+    --focus-ring: #45e0a8;
+
+    --shadow: 0 18px 44px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);
+  }
+}
+
+.panel {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  padding: 12px 14px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font: var(--font);
+  -webkit-font-smoothing: antialiased;
+  animation: ci-panel-in 180ms var(--ease);
+}
+
+.panel *,
+.panel *::before,
+.panel *::after {
+  box-sizing: border-box;
+}
+
+/* ── Header: logo · name · close ─────────────────────────── */
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -4px 8px 0;
+}
+
+/* The mark alone: the C takes the text colour, the dot stays mint. */
+header .logo {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text);
+}
+
+h2 {
+  flex: 1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.close {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-content: center;
+  margin: -4px 0;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font:
+    400 18px/1 system-ui,
+    sans-serif;
+  cursor: pointer;
+  transition: background-color 120ms var(--ease);
+}
+
+.close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.close:focus-visible,
+.link:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ── Body text ───────────────────────────────────────────── */
+
+p {
+  margin: 0 0 6px;
+}
+
+p:last-child {
+  margin-bottom: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.warn {
+  color: var(--warn-text);
+}
+
+.error {
+  color: var(--error);
+}
+
+/* The headline of a result: what happened, in --text, with a coloured mark. */
+p.ok,
+p.warn,
+p.error {
+  position: relative;
+  padding-left: 24px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+p.ok::before,
+p.warn::before,
+p.error::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+
+/* The check in the dot: two borders, no image. */
+p.ok::after {
+  content: '';
+  position: absolute;
+  left: 4.5px;
+  top: 5.5px;
+  width: 7px;
+  height: 4px;
+  border: solid var(--bg);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+p.warn::before,
+p.error::before {
+  content: '!' / '';
+  display: grid;
+  place-content: center;
+  color: var(--bg);
+  font:
+    700 11px/1 system-ui,
+    sans-serif;
+}
+
+p.warn::before {
+  background: var(--warn);
+}
+
+p.error::before {
+  background: var(--error);
+}
+
+/* Partial saves keep the warning colour in the text: it carries the count of failures. */
+p.warn {
+  color: var(--warn-text);
+  font-weight: 500;
+}
+
+p.error {
+  font-weight: 500;
+}
+
+.ok {
+  color: var(--ok);
+}
+
+/* Where the file went. */
+.path {
+  display: block;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font: 11.5px/1.45 var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.failures {
+  margin: 0 0 8px;
+  padding-left: 40px;
+  color: var(--warn-text);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.failures code {
+  font: 11.5px var(--mono);
+}
+
+.link {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--accent-hover);
+}
+
+/* The location paragraph after a result: label muted, path chip below. */
+p:not([class]) {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+p:not([class]) .link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+/* ZIP choice for the next export, if shown again. */
+label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* ── Running ─────────────────────────────────────────────── */
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 10px;
+  border: 2px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  vertical-align: -2px;
+  animation: ci-spin 0.8s linear infinite;
+}
+
+/* "Saving…" reads as the headline while running. */
+p:has(> .spinner) {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.files {
+  display: block;
+  margin: 2px 0 0 24px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Optional determinate bar under the file count (markup change in panel.tsx). */
+.bar {
+  display: block;
+  height: 4px;
+  margin: 8px 0 2px 24px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 240ms var(--ease);
+}
+
+@keyframes ci-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ci-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .bar > span {
+    animation: none;
+    transition: none;
+  }
+
+  /* A still ring with a gap: still reads as "working". */
+  .spinner {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .panel {
+    border-color: CanvasText;
+  }
+}

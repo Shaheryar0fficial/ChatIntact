@@ -1,0 +1,26 @@
+{
+  // Type checking for the extension source and the Vite/Vitest config files.
+  "compilerOptions": {
+    "target": "ES2022", // the oldest browser target we build for
+    "lib": ["DOM", "DOM.Iterable", "DOM.AsyncIterable", "ES2023"], // browser and language APIs
+    "module": "ESNext", // keep ES module syntax
+    "moduleResolution": "bundler", // resolve like Vite does
+    "resolveJsonModule": true, // allow importing JSON
+    "isolatedModules": true, // one file at a time, as esbuild compiles
+    "verbatimModuleSyntax": true, // do not rewrite import/export forms
+    "allowImportingTsExtensions": true, // imports may name a .ts file
+    "noEmit": true, // this project only type-checks
+    "strict": true, // full strictness
+    "noUncheckedIndexedAccess": true, // indexing may yield undefined
+    "noImplicitOverride": true, // overrides must say so
+    "noFallthroughCasesInSwitch": true, // switch cases must break
+    "exactOptionalPropertyTypes": true, // optional is not undefined
+    "noUnusedLocals": true, // no unused variables
+    "noUnusedParameters": true, // no unused parameters
+    "jsx": "react-jsx", // compile JSX automatically
+    "jsxImportSource": "preact", // JSX comes from Preact
+    "types": ["@crxjs/vite-plugin/client", "vite/client", "chrome"], // ambient type packages
+    "skipLibCheck": true // do not type-check declaration files
+  },
+  "include": ["vitest.config.ts", "vite.config.ts", "src"]
+}

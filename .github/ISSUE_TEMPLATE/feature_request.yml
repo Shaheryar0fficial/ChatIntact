@@ -1,0 +1,16 @@
+'name': 'Idea or request'
+'description': 'Suggest a service, a file format or a setting'
+'labels': ['enhancement']
+'body':
+  - {
+      type: 'markdown',
+      attributes:
+        { value: 'Issues here are public, so leave out chat content and account details.' },
+    }
+  - type: 'textarea'
+    id: 'wish'
+    attributes: { label: 'What should ChatIntact be able to do?' }
+    validations: { required: true }
+  - type: 'textarea'
+    id: 'context'
+    attributes: { label: 'What do you do now instead, and why does that fall short?' }

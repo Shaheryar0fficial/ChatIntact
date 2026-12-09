@@ -1,0 +1,66 @@
+# Releasing: push a tag such as v0.2.0 on main and this workflow checks the tree,
+# builds the extension and attaches a ZIP to a GitHub release.
+name: Release # the publish workflow
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions: # a release has to be written
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish the tagged release
+    runs-on: ubuntu-latest # GitHub-hosted Ubuntu runner
+    steps:
+      - name: Get the source
+        uses: actions/checkout@v5
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@v5
+        with:
+          cache: npm
+          node-version-file: .nvmrc # follow the pinned local version
+
+      - name: Verify the tag matches package.json
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          # Chrome only accepts dot-separated numbers as an extension version.
+          if ! [[ "$tag_version" =~ ^[0-9]+(\.[0-9]+){0,3}$ ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME must look like vX.Y.Z"; exit 1
+          fi
+          manifest_version=$(node -p "require('./package.json').version")
+          if [ "$tag_version" != "$manifest_version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $manifest_version"; exit 1
+          fi
+          echo "VERSION=$tag_version" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The same gates as CI, run in order.
+      - name: Type-check, lint and check formatting
+        run: |
+          npm run typecheck
+          npm run lint
+          npm run format:check
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build the extension
+        run: npm run build
+
+      - name: Zip the built extension
+        run: |
+          cd dist
+          zip -r -X "../chatintact-$VERSION.zip" .
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }} # gh authenticates with the job token
+        run: >
+          gh release create "$GITHUB_REF_NAME" chatintact-$VERSION.zip
+          --title "ChatIntact $VERSION" --generate-notes --verify-tag

@@ -1,0 +1,40 @@
+Exporta tus chats de IA con todos sus archivos. ChatIntact guarda las conversaciones de ChatGPT, Claude, Gemini, Grok y DeepSeek en tu propio ordenador como Markdown, HTML, Word o JSON, y deja los archivos de cada chat junto a la nota en su formato original.
+
+La mayoría de los exportadores copian solo el texto. ChatIntact guarda el chat completo: tus archivos subidos, documentos, código del modelo, artefactos de Claude, lienzos de ChatGPT e imágenes generadas.
+
+★ QUÉ PUEDES GUARDAR
+• El chat que estás leyendo, con un clic o con Alt+Mayús+S (Option+Mayús+S en Mac).
+• Solo algunos mensajes: los tuyos, las respuestas de la IA o los que marques.
+• Cientos de chats a la vez: filtra por fecha, proyecto o título, selecciónalos todos y guarda. Funciona en segundo plano y puede omitir los chats ya guardados, así que sirve como copia de seguridad periódica.
+• Proyectos con sus instrucciones, archivos y chats, y cuadernos de Gemini con sus chats.
+• Chats de Google AI Studio, con sus archivos de Drive.
+
+★ QUÉ OBTIENES
+• La conversación completa, con razonamiento, búsquedas web y llamadas a herramientas en bloques plegables.
+• Markdown con propiedades YAML (título, fechas, modelo, proyecto), listo para Obsidian o cualquier app de notas.
+• O una página HTML que se imprime en PDF, un documento Word con las imágenes dentro, o JSON.
+• Una guía READ ME FIRST con cada chat, para pasar la carpeta entera a otra IA y seguir donde lo dejaste.
+• Un .zip por exportación en Descargas, o los archivos directamente en la carpeta que elijas.
+
+★ HECHO PARA OBSIDIAN
+• Elige tu bóveda como carpeta o conecta el plugin Local REST API.
+• Las notas siguen la configuración de adjuntos y enlaces de la bóveda, y las imágenes se ven en la nota.
+• Al guardar un chat de nuevo, su nota se actualiza y conserva las propiedades y notas que añadiste.
+
+★ ENCUÉNTRALO DESPUÉS
+• Busca en el archivo: todos los chats guardados de todos los servicios a la vez, incluido el texto de archivos Word, Excel y PowerPoint, en tu ordenador.
+• Historial de Gemini más allá de su límite de 1000 chats, con su propia búsqueda o un archivo de Takeout.
+
+★ PRIVADO POR DISEÑO
+• Sin cuenta, sin servidor, sin analíticas. Tus chats van del servicio a tu disco y a ningún otro sitio.
+• Usa tu sesión iniciada, como la propia página del servicio, y nunca ve tu contraseña.
+• Gratis y de código abierto (AGPL-3.0): https://github.com/Shaheryar0fficial/ChatIntact
+
+★ POR QUÉ GUARDAR UNA COPIA
+• Los chats se borran, se pierden con una cuenta o quedan tras un cambio de plan.
+• En tu app de notas puedes buscarlos y enlazarlos; en la ventana del chat, no.
+• Lleva tu historial a otro servicio o haz una copia antes de limpiar.
+
+La interfaz está en inglés y ruso.
+
+ChatIntact es un proyecto independiente. No está afiliado, respaldado ni patrocinado por OpenAI, Anthropic, Google, xAI ni DeepSeek. ChatGPT, Claude, Gemini, Grok y DeepSeek son marcas de sus propietarios. ChatIntact usa las interfaces web de los servicios, que pueden cambiar en cualquier momento; úsalo de acuerdo con los términos de cada servicio.

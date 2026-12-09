@@ -1,0 +1,1844 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ChatIntact — UI redesign mockups</title>
+<style>
+/* ===== Mockup page chrome (not part of the proposal) ===== */
+html { background: #d9dce2; }
+body.sheet { margin: 0; padding: 32px 32px 56px; font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #1d2026; }
+.sheet h1.sheet-title { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+.sheet .lede { margin: 0 0 6px; color: #4a505c; max-width: 1100px; }
+.sheet .lede b { color: #1d2026; }
+.sheet h2.row-title { font-size: 15px; margin: 36px 0 4px; }
+.sheet .row-note { margin: 0 0 14px; color: #4a505c; font-size: 13px; }
+.row { display: flex; gap: 16px; align-items: flex-start; }
+.col-label { font: 600 11px/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #5b6170; margin: 0 0 8px; }
+.frame { border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px rgb(20 24 32 / .18), 0 1px 3px rgb(20 24 32 / .15); }
+.popup-frame { width: 320px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 14px; border-radius: 10px; width: 640px; font-size: 11.5px; }
+.sw { display: inline-flex; align-items: center; gap: 6px; font-family: ui-monospace, Consolas, monospace; color: var(--muted); }
+.sw i { width: 16px; height: 16px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgb(127 127 127 / .35); }
+.stage { position: relative; transform: translateZ(0); overflow: hidden; }
+.fake-chat { display: flex; height: 100%; }
+.fake-chat .fc-side { width: 150px; }
+.fake-chat .fc-main { flex: 1; padding: 26px 34px; display: flex; flex-direction: column; gap: 10px; }
+.fc-msg { height: 10px; border-radius: 6px; }
+.fc-msg.user { height: 30px; align-self: flex-end; border-radius: 14px; margin: 8px 0; }
+.fc-input { margin-top: auto; height: 46px; border-radius: 16px; }
+.fake-chat.light { background: #fff; } .fake-chat.light .fc-side { background: #f7f7f8; }
+.fake-chat.light .fc-msg { background: #ececef; } .fake-chat.light .fc-msg.user { background: #f1f1f4; }
+.fake-chat.light .fc-input { border: 1px solid #e2e2e6; }
+.fake-chat.dark { background: #212121; } .fake-chat.dark .fc-side { background: #171717; }
+.fake-chat.dark .fc-msg { background: #2f2f2f; } .fake-chat.dark .fc-msg.user { background: #303030; }
+.fake-chat.dark .fc-input { border: 1px solid #3a3a3a; background: #2a2a2a; }
+.shadow-host { position: absolute; inset: 0; pointer-events: none; }
+.shadow-host * { pointer-events: auto; }
+.settings-frame { width: 640px; height: 720px; }
+
+/* ===== Proposal: tokens-and-components.css, scoped to .ui ===== */
+.ui { 
+  color-scheme: light dark;
+
+  /* Colour — light. ChatIntact brand. */
+  --bg: #F6F7F9;
+  --surface: #FFFFFF;
+  --surface-2: #EEF0F3;
+  --text: #15171C;
+  --muted: #5A6170;
+  --border: #DDE0E5;
+  --accent: #0A7655;
+  --accent-hover: #075E44;
+  --accent-text: #FFFFFF;
+  --accent-soft: #E3F6EE;
+  --ok: #14773C;
+  --warn: #A35A00;
+  --warn-bg: #FDF2E3;
+  --warn-text: #7A3F00;
+  --error: #B42318;
+  --focus-ring: #0E9F72;
+  --border-strong: #8B929D; /* form-control edges, ≥ 3:1 */
+  --primary: #16181D; /* button.primary: ink in light */
+  --primary-hover: #2C303A;
+  --primary-text: #FFFFFF;
+
+  /* Type — system fonts only. */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;
+  --fs-xs: 11px; /* badges, extension tags */
+  --fs-sm: 12px; /* hints, meta, paths */
+  --fs-md: 13px; /* popup body, buttons in the popup */
+  --fs-base: 14px; /* page body */
+  --fs-lg: 16px; /* section titles on pages */
+  --fs-xl: 22px; /* page titles */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --lh-tight: 1.3;
+  --lh: 1.5;
+
+  /* Space — a 4 px grid. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+
+  /* Shape. */
+  --radius-sm: 6px; /* chips, checkboxes, menu items */
+  --radius: 8px; /* buttons, inputs */
+  --radius-lg: 12px; /* cards, lists, panels */
+  --radius-pill: 999px;
+
+  /* Control sizes. Pages use 36 px; the popup sets 32 px (popup.css). */
+  --control-h: 36px;
+  --control-h-sm: 28px;
+
+  /* Elevation. */
+  --shadow-1: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-2: 0 4px 12px rgb(16 24 40 / 0.08), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-3: 0 16px 40px rgb(16 24 40 / 0.14), 0 2px 8px rgb(16 24 40 / 0.08);
+
+  /* Motion. */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+
+  font: var(--fs-base) / var(--lh) var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+ background: var(--bg); color: var(--text); }
+.ui.light { color-scheme: light; }
+.ui.dark { 
+    /* Colour — dark. ChatIntact brand. */
+    --bg: #0F1114;
+    --surface: #171A1F;
+    --surface-2: #20242B;
+    --text: #E8EBEF;
+    --muted: #9BA3AF;
+    --border: #2A2F37;
+    --accent: #45E0A8;
+    --accent-hover: #6EE9BD;
+    --accent-text: #06251A;
+    --accent-soft: #12322A;
+    --ok: #4ADE80;
+    --warn: #F0A94B;
+    --warn-bg: #2E2213;
+    --warn-text: #F5CF97;
+    --error: #F48C7F;
+    --focus-ring: #45E0A8;
+    --border-strong: #5F6773;
+    --primary: #45E0A8; /* button.primary: mint in dark */
+    --primary-hover: #6EE9BD;
+    --primary-text: #06251A;
+
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-2: 0 4px 14px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.4);
+    --shadow-3: 0 18px 44px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);
+   color-scheme: dark; }
+.ui {
+/*
+ * ChatIntact — tokens and components
+ * Drop-in proposal for src/ui/styles.css (imported by every extension page:
+ * popup, settings, Choose chats, Choose messages, Search, Takeout).
+ *
+ * 1. Tokens       colour, type, space, radius, elevation, motion
+ * 2. Base         document, headings, text helpers
+ * 3. Components   buttons, form controls, check/radio, notice, result, path,
+ *                 card, app header, app footer, spinner, progress, details, kbd
+ * 4. Motion       reduced-motion overrides, keyframes
+ *
+ * Colours come from the ChatIntact brand (ink, white, mint #45E0A8). Every
+ * pair used for text meets WCAG AA; nothing else in this file names a colour.
+ * --primary fills the one main button (ink in light, mint in dark); --accent is
+ * for links, selection and focus.
+ */
+
+/* ───────────────────────────── 1. Tokens ───────────────────────────── */
+
+:root {
+  color-scheme: light dark;
+
+  /* Colour — light. ChatIntact brand. */
+  --bg: #F6F7F9;
+  --surface: #FFFFFF;
+  --surface-2: #EEF0F3;
+  --text: #15171C;
+  --muted: #5A6170;
+  --border: #DDE0E5;
+  --accent: #0A7655;
+  --accent-hover: #075E44;
+  --accent-text: #FFFFFF;
+  --accent-soft: #E3F6EE;
+  --ok: #14773C;
+  --warn: #A35A00;
+  --warn-bg: #FDF2E3;
+  --warn-text: #7A3F00;
+  --error: #B42318;
+  --focus-ring: #0E9F72;
+  --border-strong: #8B929D; /* form-control edges, ≥ 3:1 */
+  --primary: #16181D; /* button.primary: ink in light */
+  --primary-hover: #2C303A;
+  --primary-text: #FFFFFF;
+
+  /* Type — system fonts only. */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;
+  --fs-xs: 11px; /* badges, extension tags */
+  --fs-sm: 12px; /* hints, meta, paths */
+  --fs-md: 13px; /* popup body, buttons in the popup */
+  --fs-base: 14px; /* page body */
+  --fs-lg: 16px; /* section titles on pages */
+  --fs-xl: 22px; /* page titles */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --lh-tight: 1.3;
+  --lh: 1.5;
+
+  /* Space — a 4 px grid. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+
+  /* Shape. */
+  --radius-sm: 6px; /* chips, checkboxes, menu items */
+  --radius: 8px; /* buttons, inputs */
+  --radius-lg: 12px; /* cards, lists, panels */
+  --radius-pill: 999px;
+
+  /* Control sizes. Pages use 36 px; the popup sets 32 px (popup.css). */
+  --control-h: 36px;
+  --control-h-sm: 28px;
+
+  /* Elevation. */
+  --shadow-1: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-2: 0 4px 12px rgb(16 24 40 / 0.08), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-3: 0 16px 40px rgb(16 24 40 / 0.14), 0 2px 8px rgb(16 24 40 / 0.08);
+
+  /* Motion. */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+
+  font: var(--fs-base) / var(--lh) var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+
+
+/* ───────────────────────────── 2. Base ───────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+h1 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin: var(--space-7) 0 var(--space-3);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+p {
+  margin: 0 0 var(--space-2);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+small {
+  font-size: var(--fs-sm);
+}
+
+/* One focus style everywhere: a solid ring outside the control. Outlines (not
+   box-shadows) so Windows high-contrast mode still shows them. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Text helpers — still plain coloured text; .result turns them into a block. */
+.muted {
+  color: var(--muted);
+}
+
+.ok {
+  color: var(--ok);
+}
+
+.error {
+  color: var(--error);
+}
+
+.warn {
+  color: var(--warn-text);
+}
+
+.hint {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.failures {
+  margin: var(--space-2) 0 0;
+  padding: 0 0 0 18px;
+  font-size: var(--fs-sm);
+  color: var(--warn-text);
+  overflow-wrap: anywhere;
+}
+
+.failures li + li {
+  margin-top: 2px;
+}
+
+.failures code,
+code,
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface);
+  line-height: 1.5;
+}
+
+/* ───────────────────────────── 3. Components ───────────────────────────── */
+
+/* 3.1 Buttons
+ * button            secondary (default): quiet fill, hairline border
+ * button.primary    one per surface: the action the screen is for
+ * button.ghost      no fill until hover (footer "Settings", toolbars)
+ * button.link       text-only action, accent colour
+ * button.icon-btn   square, icon only (needs aria-label)
+ * .is-loading / [aria-busy='true']  spinner before the label
+ */
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--fw-medium);
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease);
+}
+
+button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+button:active:not(:disabled) {
+  background: color-mix(in srgb, var(--surface-2) 92%, var(--text) 8%);
+}
+
+button svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+button.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text);
+  box-shadow: var(--shadow-1);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+button.primary:active:not(:disabled) {
+  background: var(--primary-hover);
+  box-shadow: none;
+}
+
+button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+button.ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+button.link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: none;
+  color: var(--accent);
+  font-weight: var(--fw-medium);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  white-space: normal;
+}
+
+button.link:hover:not(:disabled) {
+  background: none;
+  color: var(--accent-hover);
+  text-decoration-color: currentColor;
+}
+
+button.icon-btn {
+  width: var(--control-h);
+  padding: 0;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+/* A disabled primary turns neutral instead of a faded accent, so it never
+   reads as "available, just quieter" (most visible in dark mode). */
+button.primary:disabled:not(.is-loading):not([aria-busy='true']) {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Loading: the label stays (it already says "Saving…"); a spinner leads it. */
+button.is-loading,
+button[aria-busy='true'] {
+  cursor: progress;
+  opacity: 1;
+}
+
+button.is-loading::before,
+button[aria-busy='true']::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ci-spin 0.75s linear infinite;
+}
+
+/* 3.2 Text inputs and select */
+
+input[type='text'],
+input[type='number'],
+input[type='url'],
+input[type='password'],
+input[type='search'],
+input[type='date'],
+select,
+textarea {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  transition:
+    border-color var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease);
+}
+
+textarea {
+  padding: 8px 10px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+input:hover:not(:disabled):not(:focus),
+select:hover:not(:disabled):not(:focus),
+textarea:hover:not(:disabled):not(:focus) {
+  border-color: color-mix(in srgb, var(--border) 70%, var(--text) 30%);
+}
+
+/* Fields show focus with the border plus the ring, so it reads as "typing here". */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent);
+  outline-offset: 1px;
+}
+
+/* The native arrow is kept: it follows color-scheme and needs no image. */
+select {
+  padding-right: 6px;
+  cursor: pointer;
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  background: var(--surface);
+}
+
+/* 3.3 Checkbox and radio — native inputs, redrawn; still the same <input>. */
+
+input[type='checkbox'],
+input[type='radio'] {
+  appearance: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease);
+}
+
+input[type='checkbox'] {
+  border-radius: 4px;
+}
+
+input[type='radio'] {
+  border-radius: 50%;
+}
+
+input[type='checkbox']::after {
+  content: '';
+  width: 9px;
+  height: 5px;
+  margin-top: -2px;
+  border: solid var(--accent-text);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg) scale(0);
+  transition: transform var(--dur-1) var(--ease);
+}
+
+input[type='radio']::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-text);
+  transform: scale(0);
+  transition: transform var(--dur-1) var(--ease);
+}
+
+input[type='checkbox']:hover:not(:disabled),
+input[type='radio']:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+input[type='checkbox']:checked,
+input[type='radio']:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+input[type='checkbox']:checked::after {
+  transform: rotate(-45deg) scale(1);
+}
+
+/* Some rows chosen ("select all" in Choose chats): a dash, not an empty box. */
+input[type='checkbox']:indeterminate {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+input[type='checkbox']:indeterminate::after {
+  width: 8px;
+  height: 0;
+  margin-top: 0;
+  border-width: 0 0 2px;
+  transform: none;
+}
+
+input[type='radio']:checked::after {
+  transform: scale(1);
+}
+
+input[type='checkbox']:disabled,
+input[type='radio']:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+@media (forced-colors: active) {
+  input[type='checkbox'],
+  input[type='radio'] {
+    appearance: auto;
+  }
+}
+
+/* 3.4 Field layouts */
+
+label.field,
+div.field {
+  display: block;
+  margin-bottom: var(--space-5);
+}
+
+label.field > span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+}
+
+label.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: var(--space-4);
+  cursor: pointer;
+}
+
+label.check > span {
+  min-width: 0;
+}
+
+label.check .hint {
+  margin-top: 2px;
+}
+
+/* 3.5 Notice — warnings that ask for something (folder access, Brave). */
+
+.notice {
+  margin: var(--space-3) 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.notice p:last-child {
+  margin-bottom: 0;
+}
+
+/* The request for a platform's sites (DeepSeek), before anything else works there. */
+.access {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+}
+
+.access p {
+  margin: 0 0 10px;
+}
+
+.access .result {
+  margin: 10px 0 0;
+}
+
+/* 3.6 Result block — what was saved, where, or why not.
+ * Used as <p class="result ok|warn|error|muted">. Text stays --text for
+ * legibility; colour lives in the left rule, the tint and the leading mark. */
+
+.result {
+  position: relative;
+  margin: var(--space-3) 0 0;
+  padding: 10px 12px 10px 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+}
+
+.result::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 12px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.result.ok {
+  border-color: color-mix(in srgb, var(--ok) 35%, var(--border));
+  background: color-mix(in srgb, var(--ok) 8%, var(--bg));
+}
+
+.result.ok::before {
+  background: var(--ok);
+}
+
+/* The check inside the dot: drawn, no image. */
+.result.ok::after {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 16px;
+  width: 6px;
+  height: 3.5px;
+  border: solid var(--bg);
+  border-width: 0 0 1.75px 1.75px;
+  transform: rotate(-45deg);
+}
+
+.result.warn {
+  border-color: color-mix(in srgb, var(--warn) 35%, var(--border));
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.result.warn::before,
+.result.error::before {
+  content: '!' / '';
+  display: grid;
+  place-content: center;
+  color: var(--bg);
+  font: 700 10px/1 var(--font-sans);
+}
+
+.result.warn::before {
+  background: var(--warn);
+}
+
+.result.error {
+  border-color: color-mix(in srgb, var(--error) 35%, var(--border));
+  background: color-mix(in srgb, var(--error) 7%, var(--bg));
+}
+
+.result.error::before {
+  background: var(--error);
+}
+
+/* A stop the user chose (cancelled dialog): no alarm, no mark. */
+.result.muted {
+  padding-left: 12px;
+  color: var(--muted);
+}
+
+.result.muted::before {
+  display: none;
+}
+
+/* 3.7 Path — where a file went. An inline mono chip; on its own line in results. */
+
+.path {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.result .path {
+  display: block;
+  margin-top: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  line-height: 1.45;
+}
+
+/* 3.8 Card / section */
+
+.card {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.card > :last-child {
+  margin-bottom: 0;
+}
+
+.section-title {
+  margin: var(--space-7) 0 var(--space-3);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+
+/* 3.9 App header — logo mark + product name (+ optional status line). */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The app icon itself (dark tile, white C, mint dot); the ring keeps its edge on dark pages. */
+.app-header .logo {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.app-header h1 {
+  margin: 0;
+}
+
+/* 3.10 App footer — quiet band at the bottom of a surface. */
+
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* 3.11 Spinner (stand-alone) and the native progress bar */
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: ci-spin 0.8s linear infinite;
+  vertical-align: -2px;
+}
+
+progress {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+progress::-webkit-progress-bar {
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+}
+
+progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+  transition: width var(--dur-2) var(--ease);
+}
+
+/* 3.12 Disclosure */
+
+details {
+  margin-top: var(--space-3);
+}
+
+summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: var(--fw-medium);
+  border-radius: 4px;
+}
+
+summary:hover {
+  color: var(--text);
+}
+
+details[open] summary {
+  margin-bottom: var(--space-2);
+}
+
+/* 3.13 Highlight inside search results */
+
+mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: inherit;
+}
+
+/* ───────────────────────────── 4. Motion ───────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  /* A spinner that cannot spin still says "working": a static ring with a gap. */
+  .spinner,
+  button.is-loading::before,
+  button[aria-busy='true']::before {
+    animation: none !important;
+  }
+}
+
+
+
+}
+@keyframes ci-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===== Proposal: popup.css, scoped to .popup ===== */
+.ui.popup { width: 320px; --control-h: 32px; font-size: var(--fs-md); }
+.ui.popup {
+/*
+ * ChatIntact — toolbar popup (320 px)
+ * Drop-in proposal for src/ui/popup/popup.css. Needs tokens-and-components.css
+ * (src/ui/styles.css) and the small markup changes listed in ui-spec.md § Popup.
+ *
+ * Reading order, top to bottom:
+ *   header      logo · ChatIntact · status line (with a state dot)
+ *   this chat   card: Save with files · [Save this chat][Copy] · Choose messages… · result
+ *   project     card, only on a project / notebook page
+ *   many chats  grouped list: Choose chats… · Choose projects/notebooks… · Search the archive
+ *   note format setting row
+ *   footer      Settings · Shortcut: …
+ */
+
+:root {
+  --control-h: 32px; /* popup controls: ≥ 28 px targets, denser than pages */
+  font-size: var(--fs-md);
+}
+
+body {
+  width: 320px;
+}
+
+main {
+  padding: 0 var(--space-4);
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+
+.app-header {
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 14px var(--space-4) 12px;
+  align-items: flex-start;
+}
+
+.app-header .logo {
+  margin-top: 1px;
+}
+
+.app-header .titles {
+  min-width: 0;
+}
+
+.app-header h1 {
+  font-size: 15px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.005em;
+}
+
+/* The tab's state, under the name. The dot is the only colour: ready or not. */
+.status {
+  position: relative;
+  margin: 2px 0 0;
+  padding-left: 13px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.status::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+  opacity: 0.7;
+}
+
+.status.is-ready::before {
+  border-color: var(--ok);
+  background: var(--ok);
+  opacity: 1;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent);
+}
+
+/* ── This chat ─────────────────────────────────────────── */
+
+.this-chat {
+  padding: var(--space-3);
+}
+
+.zip {
+  margin-bottom: 10px;
+  font-size: var(--fs-md);
+}
+
+.chat-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* The one primary action of the popup: a little taller than everything else. */
+.chat-actions .primary {
+  flex: 1;
+  min-height: 36px;
+  font-size: var(--fs-md);
+}
+
+/* As tall as Save, narrower: a quick copy of the note, without its files. */
+.chat-actions .copy {
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  gap: 6px;
+}
+
+.chat-actions .copy:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.chat-actions .copy svg {
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+}
+
+/* Not on a chat: the card stays, quietly, so the popup does not jump around. */
+.this-chat:has(.primary:disabled:not(.is-loading)) .zip {
+  color: var(--muted);
+}
+
+.choose {
+  margin: 10px 0 0;
+  line-height: 1;
+}
+
+.choose .link {
+  font-size: var(--fs-md);
+  text-decoration: none;
+}
+
+.choose .link:hover {
+  text-decoration: underline;
+}
+
+.this-chat .result {
+  margin-top: 10px;
+}
+
+/* ── Project / notebook ────────────────────────────────── */
+
+.project {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.project > p.muted {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.project .check {
+  margin-bottom: var(--space-2);
+}
+
+.project button {
+  width: 100%;
+}
+
+/* ── Many chats: a grouped list of places to go ────────── */
+
+.bulk {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.bulk > button {
+  position: relative;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 32px 0 12px;
+  border: none;
+  border-radius: 0;
+  background: var(--bg);
+  font-weight: var(--fw-regular);
+  text-align: left;
+}
+
+.bulk > button + button {
+  border-top: 1px solid var(--border);
+}
+
+.bulk > button:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+/* Focus inside the list: drawn inside, so the list's rounded edge never clips it. */
+.bulk > button:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+.bulk > button svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+/* Each row opens a page: a small chevron says so. */
+.bulk > button::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border: solid var(--muted);
+  border-width: 1.5px 1.5px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+  opacity: 0.7;
+  transition: transform var(--dur-1) var(--ease);
+}
+
+.bulk > button:hover::after {
+  transform: translate(2px, -50%) rotate(45deg);
+  opacity: 1;
+}
+
+/* While a bulk export runs the list holds one line: the count and "Open". */
+.bulk p {
+  margin: 0;
+  padding: 9px 12px;
+  background: var(--surface);
+  font-size: var(--fs-md);
+}
+
+.bulk p .link {
+  margin-left: 2px;
+}
+
+/* ── Note format ───────────────────────────────────────── */
+
+.note-format {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0 2px 0 4px;
+  color: var(--muted);
+}
+
+.note-format span {
+  min-width: 0;
+}
+
+.note-format select {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 4px 0 8px;
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+
+/* ── Footer ────────────────────────────────────────────── */
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 14px calc(-1 * var(--space-4)) 0;
+  padding: 6px var(--space-3) 6px 6px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+footer .settings {
+  min-height: 28px;
+  padding: 0 8px;
+  gap: 6px;
+  font-size: var(--fs-md);
+}
+
+footer .settings svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Wraps rather than cuts off: some languages need two lines. */
+footer .hint {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  text-align: right;
+}
+
+/* ── Platform access (DeepSeek) ────────────────────────── */
+
+.access {
+  margin: 0 0 var(--space-3);
+}
+
+.access .primary {
+  width: 100%;
+}
+
+}
+
+/* ===== Proposal: pages/options.css, scoped to .settings-page ===== */
+.ui.settings-page {
+/*
+ * Settings page — proposal for src/ui/options/options.css
+ * Each <section> (Section component: <section><h2/>…</section>) becomes a card
+ * with its title inside; radios become selectable rows; "Saved" becomes a toast.
+ */
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-5) 96px;
+}
+
+/* New wrapper: <header class="app-header"><Logo class="logo"/><h1/></header> */
+main > .app-header {
+  margin-bottom: var(--space-6);
+}
+
+main > .app-header .logo {
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  border-radius: 10px;
+}
+
+h1 {
+  font-size: var(--fs-xl);
+}
+
+/* A section: one card, its title on top. */
+main > section {
+  margin-bottom: var(--space-5);
+  padding: var(--space-5) var(--space-5) var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+main > section > h2 {
+  margin: 0 0 var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+
+/* Inside a card, fields sit on the page colour so they read as inputs. */
+main > section input[type='text'],
+main > section input[type='number'],
+main > section input[type='url'],
+main > section input[type='password'],
+main > section select {
+  background: var(--bg);
+}
+
+main > section label.field select {
+  width: auto;
+  min-width: 240px;
+  max-width: 100%;
+}
+
+main > section input[type='number'] {
+  max-width: 160px;
+}
+
+/* ── Save to: a list of choosable rows ───────────────────── */
+
+fieldset.choice {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: none;
+}
+
+fieldset.choice legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+}
+
+fieldset.choice label.check {
+  margin: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  transition:
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease);
+}
+
+fieldset.choice label.check:first-of-type {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+fieldset.choice label.check:last-of-type {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+fieldset.choice label.check + label.check {
+  margin-top: -1px;
+}
+
+fieldset.choice label.check:hover {
+  background: color-mix(in srgb, var(--accent-soft) 50%, var(--bg));
+}
+
+fieldset.choice label.check:has(input:checked) {
+  position: relative;
+  z-index: 1;
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: var(--accent-soft);
+}
+
+fieldset.choice label.check:has(input:disabled) {
+  cursor: not-allowed;
+  color: var(--muted);
+}
+
+/* The chosen folder's controls, under the radio list. */
+.folder {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.folder p:last-of-type {
+  margin-bottom: var(--space-1);
+}
+
+/* Warnings inside settings read as notices, not loose coloured lines. */
+main > section p.warn {
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+}
+
+main > section p.ok,
+main > section p.error {
+  font-weight: var(--fw-medium);
+}
+
+/* The registry line: count, then its button, on one baseline. */
+div.field > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* ── "Saved" — a toast, bottom centre, while it has text ─── */
+
+.saved {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-6);
+  z-index: 10;
+  min-height: 0;
+  margin: 0;
+  padding: 7px 14px 7px 30px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg);
+  box-shadow: var(--shadow-2);
+  color: var(--text);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  transform: translateX(-50%);
+  transition:
+    opacity var(--dur-2) var(--ease),
+    transform var(--dur-2) var(--ease);
+}
+
+.saved::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  transform: translateY(-50%);
+}
+
+/* Empty (the usual state): out of sight, still in the accessibility tree. */
+.saved:empty {
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  pointer-events: none;
+}
+
+main > p.muted {
+  margin-top: var(--space-5);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+}
+</style>
+</head>
+<body class="sheet">
+<h1 class="sheet-title">ChatIntact — UI redesign</h1>
+<p class="lede">Every surface below is rendered from the proposal stylesheets in <code>design/ui/</code>. Strings are the shipping English strings. Colours are the final ChatIntact palette; the logo is the C monogram.</p>
+<div class="row" style="margin-top:14px">
+  <div><p class="col-label">Colour tokens — light</p>
+<div class="ui light swatches">
+  <span class="sw"><i style="background:var(--bg)"></i>--bg</span><span class="sw"><i style="background:var(--surface)"></i>--surface</span><span class="sw"><i style="background:var(--surface-2)"></i>--surface-2</span><span class="sw"><i style="background:var(--text)"></i>--text</span><span class="sw"><i style="background:var(--muted)"></i>--muted</span><span class="sw"><i style="background:var(--border)"></i>--border</span><span class="sw"><i style="background:var(--accent)"></i>--accent</span><span class="sw"><i style="background:var(--accent-hover)"></i>--accent-hover</span><span class="sw"><i style="background:var(--accent-text)"></i>--accent-text</span><span class="sw"><i style="background:var(--accent-soft)"></i>--accent-soft</span><span class="sw"><i style="background:var(--ok)"></i>--ok</span><span class="sw"><i style="background:var(--warn)"></i>--warn</span><span class="sw"><i style="background:var(--warn-bg)"></i>--warn-bg</span><span class="sw"><i style="background:var(--warn-text)"></i>--warn-text</span><span class="sw"><i style="background:var(--error)"></i>--error</span><span class="sw"><i style="background:var(--focus-ring)"></i>--focus-ring</span>
+</div></div>
+  <div><p class="col-label">Colour tokens — dark</p>
+<div class="ui dark swatches">
+  <span class="sw"><i style="background:var(--bg)"></i>--bg</span><span class="sw"><i style="background:var(--surface)"></i>--surface</span><span class="sw"><i style="background:var(--surface-2)"></i>--surface-2</span><span class="sw"><i style="background:var(--text)"></i>--text</span><span class="sw"><i style="background:var(--muted)"></i>--muted</span><span class="sw"><i style="background:var(--border)"></i>--border</span><span class="sw"><i style="background:var(--accent)"></i>--accent</span><span class="sw"><i style="background:var(--accent-hover)"></i>--accent-hover</span><span class="sw"><i style="background:var(--accent-text)"></i>--accent-text</span><span class="sw"><i style="background:var(--accent-soft)"></i>--accent-soft</span><span class="sw"><i style="background:var(--ok)"></i>--ok</span><span class="sw"><i style="background:var(--warn)"></i>--warn</span><span class="sw"><i style="background:var(--warn-bg)"></i>--warn-bg</span><span class="sw"><i style="background:var(--warn-text)"></i>--warn-text</span><span class="sw"><i style="background:var(--error)"></i>--error</span><span class="sw"><i style="background:var(--focus-ring)"></i>--focus-ring</span>
+</div></div>
+</div>
+
+<h2 class="row-title">1 · Toolbar popup (320 px)</h2>
+<p class="row-note">A — a chat is open, after a save. B — not on a chat page: actions stay in place but disabled. C — saving (loading button), on a project page, while a bulk export runs.</p>
+<div class="row">
+  <div><p class="col-label">Light · A chat open</p><div class="frame popup-frame"><div class="ui light popup">
+<main>
+  <header class="app-header"><svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="ci-tile" x1="0" y1="0" x2="0" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#262A33"/><stop offset="1" stop-color="#101217"/></linearGradient></defs><rect width="96" height="96" rx="22" fill="url(#ci-tile)"/><path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M34 76L16.5 80.5L19.5 62Z" fill="#fff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg><div class="titles"><h1>ChatIntact</h1><p class="status is-ready">Gemini chat is open.</p></div></header>
+  <section class="card this-chat">
+    <label class="check zip"><input type="checkbox" checked><span>Save with files</span></label>
+    <div class="chat-actions">
+      <button type="button" class="primary">Save this chat</button>
+      <button type="button" class="copy" title="Copy the chat to the clipboard as Markdown, without its files"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3V2.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H3"/></svg>Copy</button>
+    </div>
+    <p class="choose"><button type="button" class="link">Choose messages…</button></p>
+    <p class="result ok">Done: 170 messages, 11 files. Saved to Downloads:<br><span class="path">AI Chats/Gemini - Trip planning for Lisbon (2026-12-06).zip</span></p>
+  </section>
+  <div class="bulk">
+    <button type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>Choose chats…</button>
+    <button type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7.5a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2v-9z"/><path d="M3 11.5a2 2 0 0 1 2-2h7.5"/></svg>Choose notebooks…</button>
+    <button type="button" class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.2 10.2 3.3 3.3"/></svg>Search the archive</button>
+  </div>
+  
+  <label class="note-format"><span>Note format</span>
+    <select><option>Markdown (.md)</option><option>HTML (.html)</option><option>JSON (.json)</option><option>Word (.docx)</option></select>
+  </label>
+  
+  <footer>
+    <button type="button" class="ghost settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 1.75v1.5M8 12.75v1.5M3.6 3.6l1.06 1.06M11.34 11.34l1.06 1.06M1.75 8h1.5M12.75 8h1.5M3.6 12.4l1.06-1.06M11.34 4.66l1.06-1.06"/></svg>Settings</button>
+    <p class="muted hint">Shortcut: Alt+Shift+S</p>
+  </footer>
+</main></div></div></div>
+  <div><p class="col-label">Light · B not a chat</p><div class="frame popup-frame"><div class="ui light popup">
+<main>
+  <header class="app-header"><svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="ci-tile" x1="0" y1="0" x2="0" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#262A33"/><stop offset="1" stop-color="#101217"/></linearGradient></defs><rect width="96" height="96" rx="22" fill="url(#ci-tile)"/><path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M34 76L16.5 80.5L19.5 62Z" fill="#fff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg><div class="titles"><h1>ChatIntact</h1><p class="status">Open a chat on claude.ai, gemini.google.com, grok.com, chatgpt.com or chat.deepseek.com to export it.</p></div></header>
+  <section class="card this-chat">
+    <label class="check zip"><input type="checkbox" checked><span>Save with files</span></label>
+    <div class="chat-actions">
+      <button type="button" class="primary" disabled>Save this chat</button>
+      <button type="button" class="copy" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3V2.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H3"/></svg>Copy</button>
+    </div>
+  </section>
+  <div class="bulk">
+    <button type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>Choose chats…</button>
+    <button type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5a1 1 0 0 1 1-1h3.3l1.4 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4.5z"/></svg>Choose projects…</button>
+    <button type="button" class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.2 10.2 3.3 3.3"/></svg>Search the archive</button>
+  </div>
+  
+  <label class="note-format"><span>Note format</span>
+    <select><option>Markdown (.md)</option><option>HTML (.html)</option><option>JSON (.json)</option><option>Word (.docx)</option></select>
+  </label>
+  
+  <footer>
+    <button type="button" class="ghost settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 1.75v1.5M8 12.75v1.5M3.6 3.6l1.06 1.06M11.34 11.34l1.06 1.06M1.75 8h1.5M12.75 8h1.5M3.6 12.4l1.06-1.06M11.34 4.66l1.06-1.06"/></svg>Settings</button>
+    <p class="muted hint">Shortcut: Alt+Shift+S</p>
+  </footer>
+</main></div></div></div>
+  <div><p class="col-label">Dark · A chat open</p><div class="frame popup-frame"><div class="ui dark popup">
+<main>
+  <header class="app-header"><svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="ci-tile" x1="0" y1="0" x2="0" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#262A33"/><stop offset="1" stop-color="#101217"/></linearGradient></defs><rect width="96" height="96" rx="22" fill="url(#ci-tile)"/><path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M34 76L16.5 80.5L19.5 62Z" fill="#fff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg><div class="titles"><h1>ChatIntact</h1><p class="status is-ready">Gemini chat is open.</p></div></header>
+  <section class="card this-chat">
+    <label class="check zip"><input type="checkbox" checked><span>Save with files</span></label>
+    <div class="chat-actions">
+      <button type="button" class="primary">Save this chat</button>
+      <button type="button" class="copy" title="Copy the chat to the clipboard as Markdown, without its files"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3V2.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H3"/></svg>Copy</button>
+    </div>
+    <p class="choose"><button type="button" class="link">Choose messages…</button></p>
+    <p class="result ok">Done: 170 messages, 11 files. Saved to Downloads:<br><span class="path">AI Chats/Gemini - Trip planning for Lisbon (2026-12-06).zip</span></p>
+  </section>
+  <div class="bulk">
+    <button type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>Choose chats…</button>
+    <button type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 2.5h7.5a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2v-9z"/><path d="M3 11.5a2 2 0 0 1 2-2h7.5"/></svg>Choose notebooks…</button>
+    <button type="button" class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.2 10.2 3.3 3.3"/></svg>Search the archive</button>
+  </div>
+  
+  <label class="note-format"><span>Note format</span>
+    <select><option>Markdown (.md)</option><option>HTML (.html)</option><option>JSON (.json)</option><option>Word (.docx)</option></select>
+  </label>
+  
+  <footer>
+    <button type="button" class="ghost settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 1.75v1.5M8 12.75v1.5M3.6 3.6l1.06 1.06M11.34 11.34l1.06 1.06M1.75 8h1.5M12.75 8h1.5M3.6 12.4l1.06-1.06M11.34 4.66l1.06-1.06"/></svg>Settings</button>
+    <p class="muted hint">Shortcut: Alt+Shift+S</p>
+  </footer>
+</main></div></div></div>
+  <div><p class="col-label">Dark · B not a chat</p><div class="frame popup-frame"><div class="ui dark popup">
+<main>
+  <header class="app-header"><svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="ci-tile" x1="0" y1="0" x2="0" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#262A33"/><stop offset="1" stop-color="#101217"/></linearGradient></defs><rect width="96" height="96" rx="22" fill="url(#ci-tile)"/><path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M34 76L16.5 80.5L19.5 62Z" fill="#fff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg><div class="titles"><h1>ChatIntact</h1><p class="status">Open a chat on claude.ai, gemini.google.com, grok.com, chatgpt.com or chat.deepseek.com to export it.</p></div></header>
+  <section class="card this-chat">
+    <label class="check zip"><input type="checkbox" checked><span>Save with files</span></label>
+    <div class="chat-actions">
+      <button type="button" class="primary" disabled>Save this chat</button>
+      <button type="button" class="copy" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3V2.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H3"/></svg>Copy</button>
+    </div>
+  </section>
+  <div class="bulk">
+    <button type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>Choose chats…</button>
+    <button type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5a1 1 0 0 1 1-1h3.3l1.4 1.5H13a1 1 0 0 1 1 1V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4.5z"/></svg>Choose projects…</button>
+    <button type="button" class="search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.25"/><path d="m10.2 10.2 3.3 3.3"/></svg>Search the archive</button>
+  </div>
+  
+  <label class="note-format"><span>Note format</span>
+    <select><option>Markdown (.md)</option><option>HTML (.html)</option><option>JSON (.json)</option><option>Word (.docx)</option></select>
+  </label>
+  
+  <footer>
+    <button type="button" class="ghost settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 1.75v1.5M8 12.75v1.5M3.6 3.6l1.06 1.06M11.34 11.34l1.06 1.06M1.75 8h1.5M12.75 8h1.5M3.6 12.4l1.06-1.06M11.34 4.66l1.06-1.06"/></svg>Settings</button>
+    <p class="muted hint">Shortcut: Alt+Shift+S</p>
+  </footer>
+</main></div></div></div>
+</div>
+<div class="row" style="margin-top:24px">
+  <div><p class="col-label">Light · C saving, project page</p><div class="frame popup-frame"><div class="ui light popup">
+<main>
+  <header class="app-header"><svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="ci-tile" x1="0" y1="0" x2="0" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#262A33"/><stop offset="1" stop-color="#101217"/></linearGradient></defs><rect width="96" height="96" rx="22" fill="url(#ci-tile)"/><path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M34 76L16.5 80.5L19.5 62Z" fill="#fff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg><div class="titles"><h1>ChatIntact</h1><p class="status is-ready">Claude chat is open.</p></div></header>
+  <section class="card this-chat">
+    <label class="check zip"><input type="checkbox" checked><span>Save with files</span></label>
+    <div class="chat-actions">
+      <button type="button" class="primary is-loading" aria-busy="true" disabled>Saving…</button>
+      <button type="button" class="copy" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3V2.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H3"/></svg>Copy</button>
+    </div>
+    <p class="choose"><button type="button" class="link">Choose messages…</button></p>
+  </section>
+  <section class="project">
+    <p class="muted">Project: Thesis research</p>
+    <button type="button">Save project with its chats</button>
+  </section>
+  <div class="bulk">
+    <p class="muted">Bulk export: 14 of 52. <button type="button" class="link">Open</button></p>
+  </div>
+  
+  <label class="note-format"><span>Note format</span>
+    <select><option>Markdown (.md)</option><option>HTML (.html)</option><option>JSON (.json)</option><option>Word (.docx)</option></select>
+  </label>
+  
+  <footer>
+    <button type="button" class="ghost settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 1.75v1.5M8 12.75v1.5M3.6 3.6l1.06 1.06M11.34 11.34l1.06 1.06M1.75 8h1.5M12.75 8h1.5M3.6 12.4l1.06-1.06M11.34 4.66l1.06-1.06"/></svg>Settings</button>
+    <p class="muted hint">Shortcut: Alt+Shift+S</p>
+  </footer>
+</main></div></div></div>
+  <div><p class="col-label">Dark · C saving, project page</p><div class="frame popup-frame"><div class="ui dark popup">
+<main>
+  <header class="app-header"><svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="ci-tile" x1="0" y1="0" x2="0" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#262A33"/><stop offset="1" stop-color="#101217"/></linearGradient></defs><rect width="96" height="96" rx="22" fill="url(#ci-tile)"/><path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M34 76L16.5 80.5L19.5 62Z" fill="#fff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg><div class="titles"><h1>ChatIntact</h1><p class="status is-ready">Claude chat is open.</p></div></header>
+  <section class="card this-chat">
+    <label class="check zip"><input type="checkbox" checked><span>Save with files</span></label>
+    <div class="chat-actions">
+      <button type="button" class="primary is-loading" aria-busy="true" disabled>Saving…</button>
+      <button type="button" class="copy" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3V2.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1H3"/></svg>Copy</button>
+    </div>
+    <p class="choose"><button type="button" class="link">Choose messages…</button></p>
+  </section>
+  <section class="project">
+    <p class="muted">Project: Thesis research</p>
+    <button type="button">Save project with its chats</button>
+  </section>
+  <div class="bulk">
+    <p class="muted">Bulk export: 14 of 52. <button type="button" class="link">Open</button></p>
+  </div>
+  
+  <label class="note-format"><span>Note format</span>
+    <select><option>Markdown (.md)</option><option>HTML (.html)</option><option>JSON (.json)</option><option>Word (.docx)</option></select>
+  </label>
+  
+  <footer>
+    <button type="button" class="ghost settings"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2"/><path d="M8 1.75v1.5M8 12.75v1.5M3.6 3.6l1.06 1.06M11.34 11.34l1.06 1.06M1.75 8h1.5M12.75 8h1.5M3.6 12.4l1.06-1.06M11.34 4.66l1.06-1.06"/></svg>Settings</button>
+    <p class="muted hint">Shortcut: Alt+Shift+S</p>
+  </footer>
+</main></div></div></div>
+</div>
+
+<h2 class="row-title">2 · On the chat page — split button and its menu</h2>
+<p class="row-note">One pill, bottom-right: the large half saves with files (one click, as today); the small half opens the menu above it (right-click on the large half still works). Hit targets 48×44 and 36×44.</p>
+<div class="row">
+  <div><p class="col-label">Light</p><div class="frame stage" style="width:648px;height:390px">
+<div class="fake-chat light">
+  <div class="fc-side"></div>
+  <div class="fc-main">
+    <div class="fc-msg user" style="width:46%"></div>
+    <div class="fc-msg" style="width:82%"></div><div class="fc-msg" style="width:74%"></div><div class="fc-msg" style="width:58%"></div>
+    <div class="fc-msg user" style="width:34%"></div>
+    <div class="fc-msg" style="width:80%"></div><div class="fc-msg" style="width:66%"></div>
+    <div class="fc-input"></div>
+  </div>
+</div><div class="shadow-host" data-kind="button" data-theme="light"><template>
+<div>
+  <div class="menu" role="menu">
+    <div class="menu-head" aria-hidden="true"><svg class="logo" viewBox="10 10 76 76" aria-hidden="true"><path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><path d="M34 76L16.5 80.5L19.5 62Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg>ChatIntact</div>
+    <button type="button" role="menuitem"><span>Save chat with files</span><span class="ext">.zip</span></button>
+    <button type="button" role="menuitem"><span>Save text only</span><span class="ext">.md</span></button>
+    <div class="sep" role="separator"></div>
+    <button type="button" role="menuitem"><span>Choose messages…</span></button>
+    <button type="button" role="menuitem"><span>Copy as Markdown</span></button>
+  </div>
+  <button type="button" class="more" aria-label="More export choices" aria-haspopup="menu" aria-expanded="true"><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><circle cx="2" cy="6" r="1.3"/><circle cx="6" cy="6" r="1.3"/><circle cx="10" cy="6" r="1.3"/></svg></button>
+  <button type="button" class="round" aria-label="Export this chat with all its files"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5"/><path d="M3.5 13.5v2a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2"/></svg></button>
+</div></template></div></div></div>
+  <div><p class="col-label">Dark</p><div class="frame stage" style="width:648px;height:390px">
+<div class="fake-chat dark">
+  <div class="fc-side"></div>
+  <div class="fc-main">
+    <div class="fc-msg user" style="width:46%"></div>
+    <div class="fc-msg" style="width:82%"></div><div class="fc-msg" style="width:74%"></div><div class="fc-msg" style="width:58%"></div>
+    <div class="fc-msg user" style="width:34%"></div>
+    <div class="fc-msg" style="width:80%"></div><div class="fc-msg" style="width:66%"></div>
+    <div class="fc-input"></div>
+  </div>
+</div><div class="shadow-host" data-kind="button" data-theme="dark"><template>
+<div>
+  <div class="menu" role="menu">
+    <div class="menu-head" aria-hidden="true"><svg class="logo" viewBox="10 10 76 76" aria-hidden="true"><path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><path d="M34 76L16.5 80.5L19.5 62Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg>ChatIntact</div>
+    <button type="button" role="menuitem"><span>Save chat with files</span><span class="ext">.zip</span></button>
+    <button type="button" role="menuitem"><span>Save text only</span><span class="ext">.md</span></button>
+    <div class="sep" role="separator"></div>
+    <button type="button" role="menuitem"><span>Choose messages…</span></button>
+    <button type="button" role="menuitem"><span>Copy as Markdown</span></button>
+  </div>
+  <button type="button" class="more" aria-label="More export choices" aria-haspopup="menu" aria-expanded="true"><svg viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><circle cx="2" cy="6" r="1.3"/><circle cx="6" cy="6" r="1.3"/><circle cx="10" cy="6" r="1.3"/></svg></button>
+  <button type="button" class="round" aria-label="Export this chat with all its files"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5"/><path d="M3.5 13.5v2a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-2"/></svg></button>
+</div></template></div></div></div>
+</div>
+
+<h2 class="row-title">3 · On the chat page — progress and result panel</h2>
+<p class="row-note">Same place and size as today (bottom-right, 320 px). The running state gets a slim determinate bar under "Files: 6 of 11"; the result leads with a drawn check and puts the path in a mono chip.</p>
+<div class="row">
+  <div><p class="col-label">Light · saving</p><div class="frame stage" style="width:356px;height:190px">
+<div class="fake-chat light">
+  <div class="fc-side"></div>
+  <div class="fc-main">
+    <div class="fc-msg user" style="width:46%"></div>
+    <div class="fc-msg" style="width:82%"></div><div class="fc-msg" style="width:74%"></div><div class="fc-msg" style="width:58%"></div>
+    <div class="fc-msg user" style="width:34%"></div>
+    <div class="fc-msg" style="width:80%"></div><div class="fc-msg" style="width:66%"></div>
+    <div class="fc-input"></div>
+  </div>
+</div><div class="shadow-host" data-kind="panel" data-theme="light"><template>
+<div class="panel" role="status">
+  <header><svg class="logo" viewBox="10 10 76 76" aria-hidden="true"><path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><path d="M34 76L16.5 80.5L19.5 62Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg><h2>ChatIntact</h2><button type="button" class="close" aria-label="Close">×</button></header>
+  <p><span class="spinner" aria-hidden="true"></span>Saving…<span class="files">Files: 6 of 11</span><span class="bar" aria-hidden="true"><span style="width:54.5%"></span></span></p>
+</div></template></div></div></div>
+  <div><p class="col-label">Dark · saving</p><div class="frame stage" style="width:356px;height:190px">
+<div class="fake-chat dark">
+  <div class="fc-side"></div>
+  <div class="fc-main">
+    <div class="fc-msg user" style="width:46%"></div>
+    <div class="fc-msg" style="width:82%"></div><div class="fc-msg" style="width:74%"></div><div class="fc-msg" style="width:58%"></div>
+    <div class="fc-msg user" style="width:34%"></div>
+    <div class="fc-msg" style="width:80%"></div><div class="fc-msg" style="width:66%"></div>
+    <div class="fc-input"></div>
+  </div>
+</div><div class="shadow-host" data-kind="panel" data-theme="dark"><template>
+<div class="panel" role="status">
+  <header><svg class="logo" viewBox="10 10 76 76" aria-hidden="true"><path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><path d="M34 76L16.5 80.5L19.5 62Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg><h2>ChatIntact</h2><button type="button" class="close" aria-label="Close">×</button></header>
+  <p><span class="spinner" aria-hidden="true"></span>Saving…<span class="files">Files: 6 of 11</span><span class="bar" aria-hidden="true"><span style="width:54.5%"></span></span></p>
+</div></template></div></div></div>
+</div>
+<div class="row" style="margin-top:16px">
+  <div><p class="col-label">Light · done</p><div class="frame stage" style="width:356px;height:220px">
+<div class="fake-chat light">
+  <div class="fc-side"></div>
+  <div class="fc-main">
+    <div class="fc-msg user" style="width:46%"></div>
+    <div class="fc-msg" style="width:82%"></div><div class="fc-msg" style="width:74%"></div><div class="fc-msg" style="width:58%"></div>
+    <div class="fc-msg user" style="width:34%"></div>
+    <div class="fc-msg" style="width:80%"></div><div class="fc-msg" style="width:66%"></div>
+    <div class="fc-input"></div>
+  </div>
+</div><div class="shadow-host" data-kind="panel" data-theme="light"><template>
+<div class="panel" role="status">
+  <header><svg class="logo" viewBox="10 10 76 76" aria-hidden="true"><path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><path d="M34 76L16.5 80.5L19.5 62Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg><h2>ChatIntact</h2><button type="button" class="close" aria-label="Close">×</button></header>
+  <p class="ok">Done: 170 messages, 11 files.</p>
+  <p>Saved to Downloads:<br><span class="path">AI Chats/Gemini - Trip planning for Lisbon (2026-12-06).zip</span></p>
+</div></template></div></div></div>
+  <div><p class="col-label">Dark · done</p><div class="frame stage" style="width:356px;height:220px">
+<div class="fake-chat dark">
+  <div class="fc-side"></div>
+  <div class="fc-main">
+    <div class="fc-msg user" style="width:46%"></div>
+    <div class="fc-msg" style="width:82%"></div><div class="fc-msg" style="width:74%"></div><div class="fc-msg" style="width:58%"></div>
+    <div class="fc-msg user" style="width:34%"></div>
+    <div class="fc-msg" style="width:80%"></div><div class="fc-msg" style="width:66%"></div>
+    <div class="fc-input"></div>
+  </div>
+</div><div class="shadow-host" data-kind="panel" data-theme="dark"><template>
+<div class="panel" role="status">
+  <header><svg class="logo" viewBox="10 10 76 76" aria-hidden="true"><path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/><path d="M34 76L16.5 80.5L19.5 62Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg><h2>ChatIntact</h2><button type="button" class="close" aria-label="Close">×</button></header>
+  <p class="ok">Done: 170 messages, 11 files.</p>
+  <p>Saved to Downloads:<br><span class="path">AI Chats/Gemini - Trip planning for Lisbon (2026-12-06).zip</span></p>
+</div></template></div></div></div>
+</div>
+
+<h2 class="row-title">4 · Settings page (slice)</h2>
+<p class="row-note">Sections become cards; "Save to" becomes one list of choosable rows; "Saved" becomes a small toast.</p>
+<div class="row">
+  <div><p class="col-label">Light</p><div class="frame stage settings-frame"><div class="ui light settings-page" style="height:100%">
+<main>
+  <header class="app-header"><svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="ci-tile" x1="0" y1="0" x2="0" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#262A33"/><stop offset="1" stop-color="#101217"/></linearGradient></defs><rect width="96" height="96" rx="22" fill="url(#ci-tile)"/><path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M34 76L16.5 80.5L19.5 62Z" fill="#fff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg><h1>ChatIntact settings</h1></header>
+  <section>
+    <h2>Saving</h2>
+    <fieldset class="choice">
+      <legend>Save to</legend>
+      <label class="check"><input type="radio" name="d-l" checked><span>Chrome's Downloads folder</span></label>
+      <label class="check"><input type="radio" name="d-l"><span>A folder you choose<small class="hint">Files are written straight into the folder, with no Save As dialogs, whatever Chrome's download settings are. An Obsidian vault folder works too.</small></span></label>
+      <label class="check"><input type="radio" name="d-l"><span>Obsidian, through the Local REST API plugin<small class="hint">Notes go into the vault open in Obsidian while it runs. Needs no access to folders, so it works in any browser.</small></span></label>
+    </fieldset>
+    <label class="field"><span>Folder inside Downloads</span><input type="text" value="AI Chats" placeholder="AI Chats"><small class="hint">Leave empty to save straight to Downloads. Use / for nested folders.</small></label>
+    <label class="check"><input type="checkbox" checked><span>Add the platform name to folder names<small class="hint">Example: “Notes - 2026-10-13 (Claude)”.</small></span></label>
+  </section>
+  <section>
+    <h2>Markdown content</h2>
+    <label class="field"><span>Artifact versions</span><select><option>Latest only</option></select></label>
+    <label class="check"><input type="checkbox"><span>Save the model's thinking</span></label>
+  </section>
+  <p class="ok saved" aria-live="polite">Saved</p>
+</main></div></div></div>
+  <div><p class="col-label">Dark</p><div class="frame stage settings-frame"><div class="ui dark settings-page" style="height:100%">
+<main>
+  <header class="app-header"><svg class="logo" viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="ci-tile" x1="0" y1="0" x2="0" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#262A33"/><stop offset="1" stop-color="#101217"/></linearGradient></defs><rect width="96" height="96" rx="22" fill="url(#ci-tile)"/><path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M34 76L16.5 80.5L19.5 62Z" fill="#fff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg><h1>ChatIntact settings</h1></header>
+  <section>
+    <h2>Saving</h2>
+    <fieldset class="choice">
+      <legend>Save to</legend>
+      <label class="check"><input type="radio" name="d-d" checked><span>Chrome's Downloads folder</span></label>
+      <label class="check"><input type="radio" name="d-d"><span>A folder you choose<small class="hint">Files are written straight into the folder, with no Save As dialogs, whatever Chrome's download settings are. An Obsidian vault folder works too.</small></span></label>
+      <label class="check"><input type="radio" name="d-d"><span>Obsidian, through the Local REST API plugin<small class="hint">Notes go into the vault open in Obsidian while it runs. Needs no access to folders, so it works in any browser.</small></span></label>
+    </fieldset>
+    <label class="field"><span>Folder inside Downloads</span><input type="text" value="AI Chats" placeholder="AI Chats"><small class="hint">Leave empty to save straight to Downloads. Use / for nested folders.</small></label>
+    <label class="check"><input type="checkbox" checked><span>Add the platform name to folder names<small class="hint">Example: “Notes - 2026-10-13 (Claude)”.</small></span></label>
+  </section>
+  <section>
+    <h2>Markdown content</h2>
+    <label class="field"><span>Artifact versions</span><select><option>Latest only</option></select></label>
+    <label class="check"><input type="checkbox"><span>Save the model's thinking</span></label>
+  </section>
+  <p class="ok saved" aria-live="polite">Saved</p>
+</main></div></div></div>
+</div>
+
+<script>
+const SHADOW_CSS = {"button":{"light":"/*\r\n * ChatIntact — floating button + menu on chat pages\r\n * Proposed contents of STYLE in src/content/page-button.tsx (Shadow DOM).\r\n *\r\n * Runs inside ChatGPT, Claude, Gemini, Grok, DeepSeek: nothing is inherited\r\n * (:host { all: initial }) and every token is defined here, light and dark.\r\n * No images, no data: URIs (some sites' CSP would block them), no web fonts.\r\n *\r\n * Arrangement (same two actions, same positions, same z-index):\r\n *\r\n *            ┌──────────────────────────┐\r\n *            │ ◆ ChatIntact             │  menu-head (optional markup)\r\n *            │ Save chat with files .zip│\r\n *            │ Save text only       .md │\r\n *            │ ──────────────────────── │  sep (optional markup)\r\n *            │ Choose messages…         │\r\n *            │ Copy as Markdown         │\r\n *            └──────────────────────────┘\r\n *                         ┌────┬──────┐\r\n *                         │ ⋯  │  ⤓   │   .more (36×44) joined to .round (44×44)\r\n *                         └────┴──────┘   one pill, bottom-right 20 px\r\n *\r\n * The two buttons stay separate <button>s with position: fixed, exactly as now;\r\n * they only touch, and their outer corners are rounded, so they read as one\r\n * split button: the big half saves with files, the small half opens the menu.\r\n */\r\n\r\n:host {\r\n  all: initial;\r\n}\r\n\r\n:host {\r\n  /* Colour — light. ChatIntact brand. */\r\n  --bg: #FFFFFF;\r\n  --surface: #F6F7F9;\r\n  --surface-2: #EEF0F3;\r\n  --text: #15171C;\r\n  --muted: #5A6170;\r\n  --border: #DDE0E5;\r\n  --accent: #0A7655;\r\n  --accent-hover: #075E44;\r\n  --accent-text: #FFFFFF;\r\n  --accent-soft: #E3F6EE;\r\n  --focus-ring: #0E9F72;\r\n\r\n  --shadow-pill: 0 6px 20px rgb(16 24 40 / 0.16), 0 1px 3px rgb(16 24 40 / 0.1);\r\n  --shadow-menu: 0 16px 40px rgb(16 24 40 / 0.16), 0 2px 8px rgb(16 24 40 / 0.08);\r\n  --font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,\r\n    sans-serif;\r\n  --mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;\r\n  --ease: cubic-bezier(0.2, 0, 0, 1);\r\n  --pill-h: 44px;\r\n  --edge: 20px;\r\n}\r\n\r\n\r\n\r\n/* ── The split pill ──────────────────────────────────────── */\r\n\r\n.round,\r\n.more {\r\n  position: fixed;\r\n  bottom: var(--edge);\r\n  z-index: 2147483646;\r\n  box-sizing: border-box;\r\n  height: var(--pill-h);\r\n  margin: 0;\r\n  padding: 0;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  border: 1px solid var(--border);\r\n  background: var(--bg);\r\n  color: var(--text);\r\n  box-shadow: var(--shadow-pill);\r\n  font: var(--font);\r\n  cursor: pointer;\r\n  -webkit-tap-highlight-color: transparent;\r\n  transition:\r\n    background-color 120ms var(--ease),\r\n    color 120ms var(--ease);\r\n}\r\n\r\n/* Save with files: the big half, on the right. */\r\n.round {\r\n  right: var(--edge);\r\n  width: 48px;\r\n  border-radius: 0 22px 22px 0;\r\n  color: var(--accent);\r\n  clip-path: inset(-24px -24px -24px 0); /* no shadow over the seam */\r\n}\r\n\r\n/* More choices: the small half, on the left, sharing the pill's shadow. */\r\n.more {\r\n  right: calc(var(--edge) + 48px - 1px);\r\n  width: 36px;\r\n  border-radius: 22px 0 0 22px;\r\n  color: var(--muted);\r\n  clip-path: inset(-24px 0 -24px -24px); /* no shadow over the seam */\r\n}\r\n\r\n.round:hover {\r\n  background: var(--accent-soft);\r\n  color: var(--accent-hover);\r\n}\r\n\r\n.more:hover,\r\n.more[aria-expanded='true'] {\r\n  background: var(--surface-2);\r\n  color: var(--text);\r\n}\r\n\r\n.round:active,\r\n.more:active {\r\n  background: var(--surface-2);\r\n}\r\n\r\n.round:focus-visible,\r\n.more:focus-visible {\r\n  outline: 2px solid var(--focus-ring);\r\n  outline-offset: -4px;\r\n}\r\n\r\n.round svg {\r\n  width: 20px;\r\n  height: 20px;\r\n}\r\n\r\n.more svg {\r\n  width: 14px;\r\n  height: 14px;\r\n}\r\n\r\n/* ── The menu, above the pill ────────────────────────────── */\r\n\r\n.menu {\r\n  position: fixed;\r\n  right: var(--edge);\r\n  bottom: calc(var(--edge) + var(--pill-h) + 8px);\r\n  z-index: 2147483646;\r\n  box-sizing: border-box;\r\n  min-width: 248px;\r\n  max-width: calc(100vw - 2 * var(--edge));\r\n  padding: 6px;\r\n  border: 1px solid var(--border);\r\n  border-radius: 14px;\r\n  background: var(--bg);\r\n  color: var(--text);\r\n  box-shadow: var(--shadow-menu);\r\n  font: var(--font);\r\n  transform-origin: bottom right;\r\n  animation: ci-menu-in 140ms var(--ease);\r\n}\r\n\r\n/* Optional header (logo mark + product name), aria-hidden, not a menu item. */\r\n.menu-head {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 6px 10px 8px;\r\n  color: var(--muted);\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n}\r\n\r\n.menu-head svg {\r\n  width: 16px;\r\n  height: 16px;\r\n  color: var(--text);\r\n}\r\n\r\n.menu button {\r\n  box-sizing: border-box;\r\n  display: flex;\r\n  width: 100%;\r\n  min-height: 36px;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n  gap: 16px;\r\n  margin: 0;\r\n  padding: 7px 10px;\r\n  border: none;\r\n  border-radius: 8px;\r\n  background: none;\r\n  color: var(--text);\r\n  font: inherit;\r\n  text-align: left;\r\n  cursor: pointer;\r\n}\r\n\r\n.menu button:hover,\r\n.menu button:focus-visible {\r\n  background: var(--surface-2);\r\n}\r\n\r\n.menu button:focus-visible {\r\n  outline: 2px solid var(--focus-ring);\r\n  outline-offset: -2px;\r\n}\r\n\r\n/* The first item is what the round button does: marked as the default. */\r\n.menu button:first-of-type {\r\n  font-weight: 600;\r\n}\r\n\r\n/* What the save makes: .zip, .md … */\r\n.menu .ext {\r\n  padding: 1px 6px;\r\n  border: 1px solid var(--border);\r\n  border-radius: 6px;\r\n  background: var(--surface);\r\n  color: var(--muted);\r\n  font: 500 11px/1.5 var(--mono);\r\n}\r\n\r\n/* Optional divider between the saves and the other two choices. */\r\n.menu .sep {\r\n  height: 1px;\r\n  margin: 5px 4px;\r\n  background: var(--border);\r\n}\r\n\r\n@keyframes ci-menu-in {\r\n  from {\r\n    opacity: 0;\r\n    transform: translateY(4px) scale(0.98);\r\n  }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .round,\r\n  .more {\r\n    transition: none;\r\n  }\r\n\r\n  .menu {\r\n    animation: none;\r\n  }\r\n}\r\n\r\n@media (forced-colors: active) {\r\n  .round,\r\n  .more,\r\n  .menu {\r\n    border-color: CanvasText;\r\n  }\r\n}\r\n","dark":"/*\r\n * ChatIntact — floating button + menu on chat pages\r\n * Proposed contents of STYLE in src/content/page-button.tsx (Shadow DOM).\r\n *\r\n * Runs inside ChatGPT, Claude, Gemini, Grok, DeepSeek: nothing is inherited\r\n * (:host { all: initial }) and every token is defined here, light and dark.\r\n * No images, no data: URIs (some sites' CSP would block them), no web fonts.\r\n *\r\n * Arrangement (same two actions, same positions, same z-index):\r\n *\r\n *            ┌──────────────────────────┐\r\n *            │ ◆ ChatIntact             │  menu-head (optional markup)\r\n *            │ Save chat with files .zip│\r\n *            │ Save text only       .md │\r\n *            │ ──────────────────────── │  sep (optional markup)\r\n *            │ Choose messages…         │\r\n *            │ Copy as Markdown         │\r\n *            └──────────────────────────┘\r\n *                         ┌────┬──────┐\r\n *                         │ ⋯  │  ⤓   │   .more (36×44) joined to .round (44×44)\r\n *                         └────┴──────┘   one pill, bottom-right 20 px\r\n *\r\n * The two buttons stay separate <button>s with position: fixed, exactly as now;\r\n * they only touch, and their outer corners are rounded, so they read as one\r\n * split button: the big half saves with files, the small half opens the menu.\r\n */\r\n\r\n:host {\r\n  all: initial;\r\n}\r\n\r\n:host {\r\n  /* Colour — light. ChatIntact brand. */\r\n  --bg: #FFFFFF;\r\n  --surface: #F6F7F9;\r\n  --surface-2: #EEF0F3;\r\n  --text: #15171C;\r\n  --muted: #5A6170;\r\n  --border: #DDE0E5;\r\n  --accent: #0A7655;\r\n  --accent-hover: #075E44;\r\n  --accent-text: #FFFFFF;\r\n  --accent-soft: #E3F6EE;\r\n  --focus-ring: #0E9F72;\r\n\r\n  --shadow-pill: 0 6px 20px rgb(16 24 40 / 0.16), 0 1px 3px rgb(16 24 40 / 0.1);\r\n  --shadow-menu: 0 16px 40px rgb(16 24 40 / 0.16), 0 2px 8px rgb(16 24 40 / 0.08);\r\n  --font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,\r\n    sans-serif;\r\n  --mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;\r\n  --ease: cubic-bezier(0.2, 0, 0, 1);\r\n  --pill-h: 44px;\r\n  --edge: 20px;\r\n}\r\n\r\n\r\n\r\n/* ── The split pill ──────────────────────────────────────── */\r\n\r\n.round,\r\n.more {\r\n  position: fixed;\r\n  bottom: var(--edge);\r\n  z-index: 2147483646;\r\n  box-sizing: border-box;\r\n  height: var(--pill-h);\r\n  margin: 0;\r\n  padding: 0;\r\n  display: flex;\r\n  align-items: center;\r\n  justify-content: center;\r\n  border: 1px solid var(--border);\r\n  background: var(--bg);\r\n  color: var(--text);\r\n  box-shadow: var(--shadow-pill);\r\n  font: var(--font);\r\n  cursor: pointer;\r\n  -webkit-tap-highlight-color: transparent;\r\n  transition:\r\n    background-color 120ms var(--ease),\r\n    color 120ms var(--ease);\r\n}\r\n\r\n/* Save with files: the big half, on the right. */\r\n.round {\r\n  right: var(--edge);\r\n  width: 48px;\r\n  border-radius: 0 22px 22px 0;\r\n  color: var(--accent);\r\n  clip-path: inset(-24px -24px -24px 0); /* no shadow over the seam */\r\n}\r\n\r\n/* More choices: the small half, on the left, sharing the pill's shadow. */\r\n.more {\r\n  right: calc(var(--edge) + 48px - 1px);\r\n  width: 36px;\r\n  border-radius: 22px 0 0 22px;\r\n  color: var(--muted);\r\n  clip-path: inset(-24px 0 -24px -24px); /* no shadow over the seam */\r\n}\r\n\r\n.round:hover {\r\n  background: var(--accent-soft);\r\n  color: var(--accent-hover);\r\n}\r\n\r\n.more:hover,\r\n.more[aria-expanded='true'] {\r\n  background: var(--surface-2);\r\n  color: var(--text);\r\n}\r\n\r\n.round:active,\r\n.more:active {\r\n  background: var(--surface-2);\r\n}\r\n\r\n.round:focus-visible,\r\n.more:focus-visible {\r\n  outline: 2px solid var(--focus-ring);\r\n  outline-offset: -4px;\r\n}\r\n\r\n.round svg {\r\n  width: 20px;\r\n  height: 20px;\r\n}\r\n\r\n.more svg {\r\n  width: 14px;\r\n  height: 14px;\r\n}\r\n\r\n/* ── The menu, above the pill ────────────────────────────── */\r\n\r\n.menu {\r\n  position: fixed;\r\n  right: var(--edge);\r\n  bottom: calc(var(--edge) + var(--pill-h) + 8px);\r\n  z-index: 2147483646;\r\n  box-sizing: border-box;\r\n  min-width: 248px;\r\n  max-width: calc(100vw - 2 * var(--edge));\r\n  padding: 6px;\r\n  border: 1px solid var(--border);\r\n  border-radius: 14px;\r\n  background: var(--bg);\r\n  color: var(--text);\r\n  box-shadow: var(--shadow-menu);\r\n  font: var(--font);\r\n  transform-origin: bottom right;\r\n  animation: ci-menu-in 140ms var(--ease);\r\n}\r\n\r\n/* Optional header (logo mark + product name), aria-hidden, not a menu item. */\r\n.menu-head {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  padding: 6px 10px 8px;\r\n  color: var(--muted);\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n}\r\n\r\n.menu-head svg {\r\n  width: 16px;\r\n  height: 16px;\r\n  color: var(--text);\r\n}\r\n\r\n.menu button {\r\n  box-sizing: border-box;\r\n  display: flex;\r\n  width: 100%;\r\n  min-height: 36px;\r\n  align-items: center;\r\n  justify-content: space-between;\r\n  gap: 16px;\r\n  margin: 0;\r\n  padding: 7px 10px;\r\n  border: none;\r\n  border-radius: 8px;\r\n  background: none;\r\n  color: var(--text);\r\n  font: inherit;\r\n  text-align: left;\r\n  cursor: pointer;\r\n}\r\n\r\n.menu button:hover,\r\n.menu button:focus-visible {\r\n  background: var(--surface-2);\r\n}\r\n\r\n.menu button:focus-visible {\r\n  outline: 2px solid var(--focus-ring);\r\n  outline-offset: -2px;\r\n}\r\n\r\n/* The first item is what the round button does: marked as the default. */\r\n.menu button:first-of-type {\r\n  font-weight: 600;\r\n}\r\n\r\n/* What the save makes: .zip, .md … */\r\n.menu .ext {\r\n  padding: 1px 6px;\r\n  border: 1px solid var(--border);\r\n  border-radius: 6px;\r\n  background: var(--surface);\r\n  color: var(--muted);\r\n  font: 500 11px/1.5 var(--mono);\r\n}\r\n\r\n/* Optional divider between the saves and the other two choices. */\r\n.menu .sep {\r\n  height: 1px;\r\n  margin: 5px 4px;\r\n  background: var(--border);\r\n}\r\n\r\n@keyframes ci-menu-in {\r\n  from {\r\n    opacity: 0;\r\n    transform: translateY(4px) scale(0.98);\r\n  }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .round,\r\n  .more {\r\n    transition: none;\r\n  }\r\n\r\n  .menu {\r\n    animation: none;\r\n  }\r\n}\r\n\r\n@media (forced-colors: active) {\r\n  .round,\r\n  .more,\r\n  .menu {\r\n    border-color: CanvasText;\r\n  }\r\n}\r\n\n:host {\r\n    /* Colour — dark. ChatIntact brand. */\r\n    --bg: #171A1F;\r\n    --surface: #20242B;\r\n    --surface-2: #2A2F37;\r\n    --text: #E8EBEF;\r\n    --muted: #9BA3AF;\r\n    --border: #353B45;\r\n    --accent: #45E0A8;\r\n    --accent-hover: #6EE9BD;\r\n    --accent-text: #06251A;\r\n    --accent-soft: #12322A;\r\n    --focus-ring: #45E0A8;\r\n\r\n    --shadow-pill: 0 8px 24px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);\r\n    --shadow-menu: 0 18px 44px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);\r\n  }"},"panel":{"light":"/*\r\n * ChatIntact — progress / result panel on chat pages\r\n * Proposed contents of STYLE in src/content/panel.tsx (Shadow DOM).\r\n *\r\n * Same class names and positions as today (.panel fixed bottom-right 16 px,\r\n * z-index 2147483647, 320 px wide). Tokens are defined here for light and dark\r\n * because the host page's styles never reach the shadow root.\r\n *\r\n *   ┌───────────────────────────────────────┐\r\n *   │ ◆ ChatIntact                       ✕  │  header: logo (new) · h2 · close\r\n *   │ ◌ Saving…                              │  running: spinner + state\r\n *   │   Files: 6 of 11                       │           .files\r\n *   │   ▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░                  │           .bar (new, optional)\r\n *   └───────────────────────────────────────┘\r\n *   ┌───────────────────────────────────────┐\r\n *   │ ◆ ChatIntact                       ✕  │\r\n *   │ ✓ Done: 170 messages, 11 files.        │  result: .ok line with a drawn check\r\n *   │ Saved to Downloads:                    │  location label, muted\r\n *   │ ┌ AI Chats/Gemini - … .zip ──────────┐ │  .path chip, mono\r\n *   └───────────────────────────────────────┘\r\n */\r\n\r\n:host {\r\n  all: initial;\r\n}\r\n\r\n:host {\r\n  /* Colour — light. ChatIntact brand. */\r\n  --bg: #FFFFFF;\r\n  --surface: #F6F7F9;\r\n  --surface-2: #EEF0F3;\r\n  --text: #15171C;\r\n  --muted: #5A6170;\r\n  --border: #DDE0E5;\r\n  --accent: #0A7655;\r\n  --accent-hover: #075E44;\r\n  --accent-soft: #E3F6EE;\r\n  --ok: #14773C;\r\n  --warn: #A35A00;\r\n  --warn-text: #7A3F00;\r\n  --error: #B42318;\r\n  --focus-ring: #0E9F72;\r\n\r\n  --shadow: 0 16px 40px rgb(16 24 40 / 0.16), 0 2px 8px rgb(16 24 40 / 0.08);\r\n  --font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,\r\n    sans-serif;\r\n  --mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;\r\n  --ease: cubic-bezier(0.2, 0, 0, 1);\r\n}\r\n\r\n\r\n\r\n.panel {\r\n  position: fixed;\r\n  right: 16px;\r\n  bottom: 16px;\r\n  z-index: 2147483647;\r\n  box-sizing: border-box;\r\n  width: 320px;\r\n  max-width: calc(100vw - 32px);\r\n  padding: 12px 14px 14px;\r\n  border: 1px solid var(--border);\r\n  border-radius: 14px;\r\n  background: var(--bg);\r\n  color: var(--text);\r\n  box-shadow: var(--shadow);\r\n  font: var(--font);\r\n  -webkit-font-smoothing: antialiased;\r\n  animation: ci-panel-in 180ms var(--ease);\r\n}\r\n\r\n.panel *,\r\n.panel *::before,\r\n.panel *::after {\r\n  box-sizing: border-box;\r\n}\r\n\r\n/* ── Header: logo · name · close ─────────────────────────── */\r\n\r\nheader {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  margin: 0 -4px 8px 0;\r\n}\r\n\r\n/* The mark alone: the C takes the text colour, the dot stays mint. */\r\nheader .logo {\r\n  flex: none;\r\n  width: 16px;\r\n  height: 16px;\r\n  color: var(--text);\r\n}\r\n\r\nh2 {\r\n  flex: 1;\r\n  margin: 0;\r\n  color: var(--muted);\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  letter-spacing: 0.01em;\r\n}\r\n\r\n.close {\r\n  flex: none;\r\n  width: 28px;\r\n  height: 28px;\r\n  display: grid;\r\n  place-content: center;\r\n  margin: -4px 0;\r\n  padding: 0;\r\n  border: none;\r\n  border-radius: 8px;\r\n  background: none;\r\n  color: var(--muted);\r\n  font: 400 18px/1 system-ui, sans-serif;\r\n  cursor: pointer;\r\n  transition: background-color 120ms var(--ease);\r\n}\r\n\r\n.close:hover {\r\n  background: var(--surface-2);\r\n  color: var(--text);\r\n}\r\n\r\n.close:focus-visible,\r\n.link:focus-visible {\r\n  outline: 2px solid var(--focus-ring);\r\n  outline-offset: 2px;\r\n}\r\n\r\n/* ── Body text ───────────────────────────────────────────── */\r\n\r\np {\r\n  margin: 0 0 6px;\r\n}\r\n\r\np:last-child {\r\n  margin-bottom: 0;\r\n}\r\n\r\n.muted {\r\n  color: var(--muted);\r\n}\r\n\r\n.warn {\r\n  color: var(--warn-text);\r\n}\r\n\r\n.error {\r\n  color: var(--error);\r\n}\r\n\r\n/* The headline of a result: what happened, in --text, with a coloured mark. */\r\np.ok,\r\np.warn,\r\np.error {\r\n  position: relative;\r\n  padding-left: 24px;\r\n  color: var(--text);\r\n  font-weight: 600;\r\n}\r\n\r\np.ok::before,\r\np.warn::before,\r\np.error::before {\r\n  content: '';\r\n  position: absolute;\r\n  left: 0;\r\n  top: 1px;\r\n  width: 16px;\r\n  height: 16px;\r\n  border-radius: 50%;\r\n  background: var(--ok);\r\n}\r\n\r\n/* The check in the dot: two borders, no image. */\r\np.ok::after {\r\n  content: '';\r\n  position: absolute;\r\n  left: 4.5px;\r\n  top: 5.5px;\r\n  width: 7px;\r\n  height: 4px;\r\n  border: solid var(--bg);\r\n  border-width: 0 0 2px 2px;\r\n  transform: rotate(-45deg);\r\n}\r\n\r\np.warn::before,\r\np.error::before {\r\n  content: '!' / '';\r\n  display: grid;\r\n  place-content: center;\r\n  color: var(--bg);\r\n  font: 700 11px/1 system-ui, sans-serif;\r\n}\r\n\r\np.warn::before {\r\n  background: var(--warn);\r\n}\r\n\r\np.error::before {\r\n  background: var(--error);\r\n}\r\n\r\n/* Partial saves keep the warning colour in the text: it carries the count of failures. */\r\np.warn {\r\n  color: var(--warn-text);\r\n  font-weight: 500;\r\n}\r\n\r\np.error {\r\n  font-weight: 500;\r\n}\r\n\r\n.ok {\r\n  color: var(--ok);\r\n}\r\n\r\n/* Where the file went. */\r\n.path {\r\n  display: block;\r\n  margin-top: 6px;\r\n  padding: 6px 8px;\r\n  border-radius: 8px;\r\n  background: var(--surface);\r\n  border: 1px solid var(--border);\r\n  color: var(--text);\r\n  font: 11.5px/1.45 var(--mono);\r\n  overflow-wrap: anywhere;\r\n}\r\n\r\n.failures {\r\n  margin: 0 0 8px;\r\n  padding-left: 40px;\r\n  color: var(--warn-text);\r\n  font-size: 12px;\r\n  overflow-wrap: anywhere;\r\n}\r\n\r\n.failures code {\r\n  font: 11.5px var(--mono);\r\n}\r\n\r\n.link {\r\n  display: inline;\r\n  margin: 0;\r\n  padding: 0;\r\n  border: none;\r\n  background: none;\r\n  color: var(--accent);\r\n  font: inherit;\r\n  font-weight: 500;\r\n  text-decoration: underline;\r\n  text-decoration-thickness: 1px;\r\n  text-underline-offset: 2px;\r\n  cursor: pointer;\r\n}\r\n\r\n.link:hover {\r\n  color: var(--accent-hover);\r\n}\r\n\r\n/* The location paragraph after a result: label muted, path chip below. */\r\np:not([class]) {\r\n  color: var(--muted);\r\n  font-size: 12px;\r\n}\r\n\r\np:not([class]) .link {\r\n  display: inline-block;\r\n  margin-top: 8px;\r\n  font-size: 13px;\r\n}\r\n\r\n/* ZIP choice for the next export, if shown again. */\r\nlabel {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  margin-top: 10px;\r\n  padding-top: 10px;\r\n  border-top: 1px solid var(--border);\r\n  color: var(--muted);\r\n  cursor: pointer;\r\n}\r\n\r\n/* ── Running ─────────────────────────────────────────────── */\r\n\r\n.spinner {\r\n  display: inline-block;\r\n  width: 14px;\r\n  height: 14px;\r\n  margin-right: 10px;\r\n  border: 2px solid color-mix(in srgb, var(--accent) 22%, transparent);\r\n  border-top-color: var(--accent);\r\n  border-radius: 50%;\r\n  vertical-align: -2px;\r\n  animation: ci-spin 0.8s linear infinite;\r\n}\r\n\r\n/* \"Saving…\" reads as the headline while running. */\r\np:has(> .spinner) {\r\n  color: var(--text);\r\n  font-size: 13px;\r\n  font-weight: 600;\r\n}\r\n\r\n.files {\r\n  display: block;\r\n  margin: 2px 0 0 24px;\r\n  color: var(--muted);\r\n  font-size: 12px;\r\n  font-weight: 400;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n/* Optional determinate bar under the file count (markup change in panel.tsx). */\r\n.bar {\r\n  display: block;\r\n  height: 4px;\r\n  margin: 8px 0 2px 24px;\r\n  border-radius: 999px;\r\n  background: var(--surface-2);\r\n  overflow: hidden;\r\n}\r\n\r\n.bar > span {\r\n  display: block;\r\n  height: 100%;\r\n  border-radius: inherit;\r\n  background: var(--accent);\r\n  transition: width 240ms var(--ease);\r\n}\r\n\r\n@keyframes ci-spin {\r\n  to {\r\n    transform: rotate(360deg);\r\n  }\r\n}\r\n\r\n@keyframes ci-panel-in {\r\n  from {\r\n    opacity: 0;\r\n    transform: translateY(6px);\r\n  }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .panel,\r\n  .bar > span {\r\n    animation: none;\r\n    transition: none;\r\n  }\r\n\r\n  /* A still ring with a gap: still reads as \"working\". */\r\n  .spinner {\r\n    animation: none;\r\n  }\r\n}\r\n\r\n@media (forced-colors: active) {\r\n  .panel {\r\n    border-color: CanvasText;\r\n  }\r\n}\r\n","dark":"/*\r\n * ChatIntact — progress / result panel on chat pages\r\n * Proposed contents of STYLE in src/content/panel.tsx (Shadow DOM).\r\n *\r\n * Same class names and positions as today (.panel fixed bottom-right 16 px,\r\n * z-index 2147483647, 320 px wide). Tokens are defined here for light and dark\r\n * because the host page's styles never reach the shadow root.\r\n *\r\n *   ┌───────────────────────────────────────┐\r\n *   │ ◆ ChatIntact                       ✕  │  header: logo (new) · h2 · close\r\n *   │ ◌ Saving…                              │  running: spinner + state\r\n *   │   Files: 6 of 11                       │           .files\r\n *   │   ▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░                  │           .bar (new, optional)\r\n *   └───────────────────────────────────────┘\r\n *   ┌───────────────────────────────────────┐\r\n *   │ ◆ ChatIntact                       ✕  │\r\n *   │ ✓ Done: 170 messages, 11 files.        │  result: .ok line with a drawn check\r\n *   │ Saved to Downloads:                    │  location label, muted\r\n *   │ ┌ AI Chats/Gemini - … .zip ──────────┐ │  .path chip, mono\r\n *   └───────────────────────────────────────┘\r\n */\r\n\r\n:host {\r\n  all: initial;\r\n}\r\n\r\n:host {\r\n  /* Colour — light. ChatIntact brand. */\r\n  --bg: #FFFFFF;\r\n  --surface: #F6F7F9;\r\n  --surface-2: #EEF0F3;\r\n  --text: #15171C;\r\n  --muted: #5A6170;\r\n  --border: #DDE0E5;\r\n  --accent: #0A7655;\r\n  --accent-hover: #075E44;\r\n  --accent-soft: #E3F6EE;\r\n  --ok: #14773C;\r\n  --warn: #A35A00;\r\n  --warn-text: #7A3F00;\r\n  --error: #B42318;\r\n  --focus-ring: #0E9F72;\r\n\r\n  --shadow: 0 16px 40px rgb(16 24 40 / 0.16), 0 2px 8px rgb(16 24 40 / 0.08);\r\n  --font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,\r\n    sans-serif;\r\n  --mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;\r\n  --ease: cubic-bezier(0.2, 0, 0, 1);\r\n}\r\n\r\n\r\n\r\n.panel {\r\n  position: fixed;\r\n  right: 16px;\r\n  bottom: 16px;\r\n  z-index: 2147483647;\r\n  box-sizing: border-box;\r\n  width: 320px;\r\n  max-width: calc(100vw - 32px);\r\n  padding: 12px 14px 14px;\r\n  border: 1px solid var(--border);\r\n  border-radius: 14px;\r\n  background: var(--bg);\r\n  color: var(--text);\r\n  box-shadow: var(--shadow);\r\n  font: var(--font);\r\n  -webkit-font-smoothing: antialiased;\r\n  animation: ci-panel-in 180ms var(--ease);\r\n}\r\n\r\n.panel *,\r\n.panel *::before,\r\n.panel *::after {\r\n  box-sizing: border-box;\r\n}\r\n\r\n/* ── Header: logo · name · close ─────────────────────────── */\r\n\r\nheader {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  margin: 0 -4px 8px 0;\r\n}\r\n\r\n/* The mark alone: the C takes the text colour, the dot stays mint. */\r\nheader .logo {\r\n  flex: none;\r\n  width: 16px;\r\n  height: 16px;\r\n  color: var(--text);\r\n}\r\n\r\nh2 {\r\n  flex: 1;\r\n  margin: 0;\r\n  color: var(--muted);\r\n  font-size: 12px;\r\n  font-weight: 600;\r\n  letter-spacing: 0.01em;\r\n}\r\n\r\n.close {\r\n  flex: none;\r\n  width: 28px;\r\n  height: 28px;\r\n  display: grid;\r\n  place-content: center;\r\n  margin: -4px 0;\r\n  padding: 0;\r\n  border: none;\r\n  border-radius: 8px;\r\n  background: none;\r\n  color: var(--muted);\r\n  font: 400 18px/1 system-ui, sans-serif;\r\n  cursor: pointer;\r\n  transition: background-color 120ms var(--ease);\r\n}\r\n\r\n.close:hover {\r\n  background: var(--surface-2);\r\n  color: var(--text);\r\n}\r\n\r\n.close:focus-visible,\r\n.link:focus-visible {\r\n  outline: 2px solid var(--focus-ring);\r\n  outline-offset: 2px;\r\n}\r\n\r\n/* ── Body text ───────────────────────────────────────────── */\r\n\r\np {\r\n  margin: 0 0 6px;\r\n}\r\n\r\np:last-child {\r\n  margin-bottom: 0;\r\n}\r\n\r\n.muted {\r\n  color: var(--muted);\r\n}\r\n\r\n.warn {\r\n  color: var(--warn-text);\r\n}\r\n\r\n.error {\r\n  color: var(--error);\r\n}\r\n\r\n/* The headline of a result: what happened, in --text, with a coloured mark. */\r\np.ok,\r\np.warn,\r\np.error {\r\n  position: relative;\r\n  padding-left: 24px;\r\n  color: var(--text);\r\n  font-weight: 600;\r\n}\r\n\r\np.ok::before,\r\np.warn::before,\r\np.error::before {\r\n  content: '';\r\n  position: absolute;\r\n  left: 0;\r\n  top: 1px;\r\n  width: 16px;\r\n  height: 16px;\r\n  border-radius: 50%;\r\n  background: var(--ok);\r\n}\r\n\r\n/* The check in the dot: two borders, no image. */\r\np.ok::after {\r\n  content: '';\r\n  position: absolute;\r\n  left: 4.5px;\r\n  top: 5.5px;\r\n  width: 7px;\r\n  height: 4px;\r\n  border: solid var(--bg);\r\n  border-width: 0 0 2px 2px;\r\n  transform: rotate(-45deg);\r\n}\r\n\r\np.warn::before,\r\np.error::before {\r\n  content: '!' / '';\r\n  display: grid;\r\n  place-content: center;\r\n  color: var(--bg);\r\n  font: 700 11px/1 system-ui, sans-serif;\r\n}\r\n\r\np.warn::before {\r\n  background: var(--warn);\r\n}\r\n\r\np.error::before {\r\n  background: var(--error);\r\n}\r\n\r\n/* Partial saves keep the warning colour in the text: it carries the count of failures. */\r\np.warn {\r\n  color: var(--warn-text);\r\n  font-weight: 500;\r\n}\r\n\r\np.error {\r\n  font-weight: 500;\r\n}\r\n\r\n.ok {\r\n  color: var(--ok);\r\n}\r\n\r\n/* Where the file went. */\r\n.path {\r\n  display: block;\r\n  margin-top: 6px;\r\n  padding: 6px 8px;\r\n  border-radius: 8px;\r\n  background: var(--surface);\r\n  border: 1px solid var(--border);\r\n  color: var(--text);\r\n  font: 11.5px/1.45 var(--mono);\r\n  overflow-wrap: anywhere;\r\n}\r\n\r\n.failures {\r\n  margin: 0 0 8px;\r\n  padding-left: 40px;\r\n  color: var(--warn-text);\r\n  font-size: 12px;\r\n  overflow-wrap: anywhere;\r\n}\r\n\r\n.failures code {\r\n  font: 11.5px var(--mono);\r\n}\r\n\r\n.link {\r\n  display: inline;\r\n  margin: 0;\r\n  padding: 0;\r\n  border: none;\r\n  background: none;\r\n  color: var(--accent);\r\n  font: inherit;\r\n  font-weight: 500;\r\n  text-decoration: underline;\r\n  text-decoration-thickness: 1px;\r\n  text-underline-offset: 2px;\r\n  cursor: pointer;\r\n}\r\n\r\n.link:hover {\r\n  color: var(--accent-hover);\r\n}\r\n\r\n/* The location paragraph after a result: label muted, path chip below. */\r\np:not([class]) {\r\n  color: var(--muted);\r\n  font-size: 12px;\r\n}\r\n\r\np:not([class]) .link {\r\n  display: inline-block;\r\n  margin-top: 8px;\r\n  font-size: 13px;\r\n}\r\n\r\n/* ZIP choice for the next export, if shown again. */\r\nlabel {\r\n  display: flex;\r\n  align-items: center;\r\n  gap: 8px;\r\n  margin-top: 10px;\r\n  padding-top: 10px;\r\n  border-top: 1px solid var(--border);\r\n  color: var(--muted);\r\n  cursor: pointer;\r\n}\r\n\r\n/* ── Running ─────────────────────────────────────────────── */\r\n\r\n.spinner {\r\n  display: inline-block;\r\n  width: 14px;\r\n  height: 14px;\r\n  margin-right: 10px;\r\n  border: 2px solid color-mix(in srgb, var(--accent) 22%, transparent);\r\n  border-top-color: var(--accent);\r\n  border-radius: 50%;\r\n  vertical-align: -2px;\r\n  animation: ci-spin 0.8s linear infinite;\r\n}\r\n\r\n/* \"Saving…\" reads as the headline while running. */\r\np:has(> .spinner) {\r\n  color: var(--text);\r\n  font-size: 13px;\r\n  font-weight: 600;\r\n}\r\n\r\n.files {\r\n  display: block;\r\n  margin: 2px 0 0 24px;\r\n  color: var(--muted);\r\n  font-size: 12px;\r\n  font-weight: 400;\r\n  font-variant-numeric: tabular-nums;\r\n}\r\n\r\n/* Optional determinate bar under the file count (markup change in panel.tsx). */\r\n.bar {\r\n  display: block;\r\n  height: 4px;\r\n  margin: 8px 0 2px 24px;\r\n  border-radius: 999px;\r\n  background: var(--surface-2);\r\n  overflow: hidden;\r\n}\r\n\r\n.bar > span {\r\n  display: block;\r\n  height: 100%;\r\n  border-radius: inherit;\r\n  background: var(--accent);\r\n  transition: width 240ms var(--ease);\r\n}\r\n\r\n@keyframes ci-spin {\r\n  to {\r\n    transform: rotate(360deg);\r\n  }\r\n}\r\n\r\n@keyframes ci-panel-in {\r\n  from {\r\n    opacity: 0;\r\n    transform: translateY(6px);\r\n  }\r\n}\r\n\r\n@media (prefers-reduced-motion: reduce) {\r\n  .panel,\r\n  .bar > span {\r\n    animation: none;\r\n    transition: none;\r\n  }\r\n\r\n  /* A still ring with a gap: still reads as \"working\". */\r\n  .spinner {\r\n    animation: none;\r\n  }\r\n}\r\n\r\n@media (forced-colors: active) {\r\n  .panel {\r\n    border-color: CanvasText;\r\n  }\r\n}\r\n\n:host {\r\n    /* Colour — dark. ChatIntact brand. */\r\n    --bg: #171A1F;\r\n    --surface: #20242B;\r\n    --surface-2: #2A2F37;\r\n    --text: #E8EBEF;\r\n    --muted: #9BA3AF;\r\n    --border: #353B45;\r\n    --accent: #45E0A8;\r\n    --accent-hover: #6EE9BD;\r\n    --accent-soft: #12322A;\r\n    --ok: #4ADE80;\r\n    --warn: #F0A94B;\r\n    --warn-text: #F5CF97;\r\n    --error: #F48C7F;\r\n    --focus-ring: #45E0A8;\r\n\r\n    --shadow: 0 18px 44px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);\r\n  }"}};
+for (const host of document.querySelectorAll('.shadow-host')) {
+  const root = host.attachShadow({ mode: 'open' });
+  const style = document.createElement('style');
+  // Mockup only: show the end state of the entrance animation in a still image.
+  style.textContent = SHADOW_CSS[host.dataset.kind][host.dataset.theme] + '.menu,.panel{animation:none}';
+  root.append(style, host.querySelector('template').content.cloneNode(true));
+}
+</script>
+</body>
+</html>

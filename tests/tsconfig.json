@@ -1,0 +1,10 @@
+// Type checking for the unit tests: the application options plus Node's globals.
+// Tests may import the shared source types as well as Node built-ins, so this
+// project extends the main config and widens the ambient type list.
+{
+  "extends": "../tsconfig.json", // inherit the application's compiler options
+  "compilerOptions": {
+    "types": ["node", "@crxjs/vite-plugin/client", "vite/client", "chrome"] // plus the Node types
+  },
+  "include": ["../src/types", "."] // shared source types and every test
+}

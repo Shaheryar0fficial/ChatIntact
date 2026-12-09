@@ -1,0 +1,74 @@
+/*
+ * Takeout import — proposal for src/ui/takeout/takeout.css
+ * The three .step blocks become numbered cards (CSS counters, no markup change).
+ */
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-8);
+  counter-reset: step;
+}
+
+main > p.muted {
+  max-width: 64ch;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  margin: var(--space-3) 0;
+  padding: var(--space-4) var(--space-4) var(--space-4) 56px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  counter-increment: step;
+}
+
+.step::before {
+  content: counter(step);
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-4);
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-content: center;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+/* The step that holds the primary action is the one to do next: its number takes the accent. */
+.step:has(button.primary)::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.step p {
+  flex: 1 1 100%;
+  margin: 0 0 var(--space-1);
+  min-height: 24px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.chats {
+  max-height: 50vh;
+  margin: var(--space-3) 0;
+  padding: var(--space-2) var(--space-4) var(--space-2) 36px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.chats li {
+  margin: 4px 0;
+}

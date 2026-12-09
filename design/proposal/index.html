@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChatIntact new look</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm product review, plain words, each change shown once.
+   IDEA: a product's launch sheet: the icon on a dark tile, then the screens.
+   PICTURE: the C monogram large, with the real toolbar sizes beside it.
+   COLOUR and TYPE: the brand itself: ink, white, one mint accent. Inter.
+   LAYOUT: dark hero band, then white sections; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#F6F7F9,#0F1114);--card:light-dark(#FFFFFF,#171A1F);--ink:light-dark(#15171C,#E8EBEF);--mut:light-dark(#5A6170,#9BA3AF);--line:light-dark(#DDE0E5,#2A2F37);--acc:light-dark(#0A7655,#45E0A8);--mint:#45E0A8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,'Segoe UI',sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{line-height:1.08;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);font-weight:650;letter-spacing:-.01em}
+p{margin:0 0 14px;max-width:68ch}
+.mut{color:var(--mut)}
+.hero{background:radial-gradient(800px 420px at 18% 40%,#17302a 0%,transparent 62%),linear-gradient(135deg,#15181d,#0b0d10);color:#E8EBEF}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:center}
+.hero p{color:#B8BFCA;font-size:17px}
+.hero .big{width:min(300px,70vw);aspect-ratio:1;filter:drop-shadow(0 18px 40px rgba(0,0,0,.55)) drop-shadow(0 0 1px rgba(255,255,255,.3))}
+.hero .big svg{width:100%;height:100%;display:block}
+.sizes{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;margin-top:28px}
+.sizes figure{margin:0;text-align:center;font-size:13px;color:#9BA3AF}
+.sizes img{display:block;margin:0 auto 6px;image-rendering:auto}
+.marks{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.marks span{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px}
+.marks svg{width:18px;height:18px}
+.on-light{background:#fff;color:#15171C}.on-dark{background:#171A1F;color:#E8EBEF;border:1px solid #2A2F37}
+.ok{display:inline-flex;align-items:center;gap:8px;margin-top:6px;padding:6px 12px;border-radius:999px;background:rgba(69,224,168,.12);color:#6EE9BD;font-size:14px;font-weight:600}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:20px 0 28px}
+.sw div{border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line);font-size:13px}
+.sw b{display:block;height:64px}
+.sw span{display:block;padding:8px 10px}
+.sw code{color:var(--mut);font-size:12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+td i{font-style:normal;font-weight:600;display:inline-block;width:38px;text-align:center;border-radius:6px;padding:2px 0;margin-right:6px;border:1px solid var(--line)}
+.shot{margin:20px 0 0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#DADDE3}
+.shot img{display:block;width:100%;height:auto}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.card h3{margin:0 0 8px;font-size:17px}
+.card ul{margin:0;padding-left:18px}.card li{margin:4px 0}
+.fix li::marker{color:var(--acc)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
+.t-fix{background:light-dark(#E3F6EE,#12322A);color:var(--acc)}
+.t-ok{background:light-dark(#EEF0F3,#20242B);color:var(--mut)}
+.nav{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500}
+.nav a{color:var(--ink);text-decoration:none;flex:none}.nav a:hover{color:var(--acc)}
+html{scroll-padding-top:20px}
+@media(max-width:760px){.hero .wrap,.cols{grid-template-columns:minmax(0,1fr)}.hero .big{margin:0 auto}}
+</style></head><body>
+<header class="band hero"><div class="wrap">
+<div class="big" role="img" aria-label="ChatIntact logo: a white C shaped like a speech bubble with a mint dot inside"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">  <defs><linearGradient id="tile" x1="0" y1="0" x2="0" y2="96" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#262A33"/><stop offset="1" stop-color="#101217"/></linearGradient></defs>  <rect width="96" height="96" rx="22" fill="url(#tile)"/>  <path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/>  <path d="M34 76L16.5 80.5L19.5 62Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>  <circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg></div>
+<div>
+<h1>ChatIntact's new look</h1>
+<p>A new logo, one colour theme and cleaner screens. Only the look changes: every button, setting and feature stays where it is and works the same.</p>
+<div class="sizes">
+<figure><img src="icon-128.png" width="128" height="128" alt="128 pixel icon">128 · Web Store</figure>
+<figure><img src="icon-48.png" width="48" height="48" alt="48 pixel icon">48</figure>
+<figure><img src="icon-32.png" width="32" height="32" alt="32 pixel icon">32</figure>
+<figure><img src="icon-16.png" width="16" height="16" alt="16 pixel icon">16 · toolbar</figure>
+</div>
+<div class="marks"><span class="on-light"><svg xmlns="http://www.w3.org/2000/svg" viewBox="10 10 76 76">  <path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/>  <path d="M34 76L16.5 80.5L19.5 62Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>  <circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg> ChatIntact</span><span class="on-dark"><svg xmlns="http://www.w3.org/2000/svg" viewBox="10 10 76 76">  <path d="M67.5 31A26 26 0 1 0 67.5 65" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round"/>  <path d="M34 76L16.5 80.5L19.5 62Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>  <circle cx="58" cy="48" r="8.5" fill="#45E0A8"/></svg> ChatIntact</span></div>
+<span class="ok">✓ Review passed, with 5 fixes made</span>
+</div></div></header>
+<nav class="nav"><a href="#colours">Colours</a><a href="#screens">Screens</a><a href="#changes">What changes</a><a href="#review">Review</a><a href="#social">Store image</a></nav>
+
+<section class="band" id="colours"><div class="wrap">
+<h2>Colours: ink, white and one mint accent</h2>
+<p class="mut">Light mode uses a black main button. Dark mode uses a mint one. Links, ticks and focus use the green. Each text colour passes the WCAG AA contrast rule.</p>
+<div class="sw">
+<div><b style="background:#16181D"></b><span>Ink <code>#16181D</code></span></div>
+<div><b style="background:#FFFFFF;border-bottom:1px solid #DDE0E5"></b><span>White <code>#FFFFFF</code></span></div>
+<div><b style="background:#F6F7F9;border-bottom:1px solid #DDE0E5"></b><span>Page <code>#F6F7F9</code></span></div>
+<div><b style="background:#45E0A8"></b><span>Mint <code>#45E0A8</code></span></div>
+<div><b style="background:#0A7655"></b><span>Green <code>#0A7655</code></span></div>
+<div><b style="background:#0F1114"></b><span>Night <code>#0F1114</code></span></div>
+</div>
+<table><thead><tr><th>Used for</th><th class="n">Light</th><th class="n">Dark</th><th class="n">Needed</th></tr></thead><tbody>
+<tr><td>Text</td><td class="n"><i style="background:#FFFFFF;color:#15171C">Aa</i> 17.9</td><td class="n"><i style="background:#171A1F;color:#E8EBEF">Aa</i> 14.6</td><td class="n">4.5</td></tr>
+<tr><td>Quiet text</td><td class="n"><i style="background:#F6F7F9;color:#5A6170">Aa</i> 5.8</td><td class="n"><i style="background:#0F1114;color:#9BA3AF">Aa</i> 7.4</td><td class="n">4.5</td></tr>
+<tr><td>Main button</td><td class="n"><i style="background:#16181D;color:#FFFFFF">Aa</i> 17.8</td><td class="n"><i style="background:#45E0A8;color:#06251A">Aa</i> 9.7</td><td class="n">4.5</td></tr>
+<tr><td>Links</td><td class="n"><i style="background:#FFFFFF;color:#0A7655">Aa</i> 5.6</td><td class="n"><i style="background:#171A1F;color:#45E0A8">Aa</i> 10.4</td><td class="n">4.5</td></tr>
+<tr><td>Success</td><td class="n"><i style="background:#FFFFFF;color:#14773C">Aa</i> 5.6</td><td class="n"><i style="background:#171A1F;color:#4ADE80">Aa</i> 10.0</td><td class="n">4.5</td></tr>
+<tr><td>Warning text</td><td class="n"><i style="background:#FDF2E3;color:#7A3F00">Aa</i> 7.5</td><td class="n"><i style="background:#2E2213;color:#F5CF97">Aa</i> 10.5</td><td class="n">4.5</td></tr>
+<tr><td>Error</td><td class="n"><i style="background:#FFFFFF;color:#B42318">Aa</i> 6.6</td><td class="n"><i style="background:#171A1F;color:#F48C7F">Aa</i> 7.4</td><td class="n">4.5</td></tr>
+<tr><td>Field edges</td><td class="n"><i style="background:#FFFFFF;color:#8B929D">Aa</i> 3.1</td><td class="n"><i style="background:#171A1F;color:#5F6773">Aa</i> 3.1</td><td class="n">3</td></tr>
+<tr><td>Focus ring</td><td class="n"><i style="background:#F6F7F9;color:#0E9F72">Aa</i> 3.1</td><td class="n"><i style="background:#0F1114;color:#45E0A8">Aa</i> 11.2</td><td class="n">3</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="screens" style="padding-top:0"><div class="wrap">
+<h2>The screens, light and dark</h2>
+<p class="mut">Built from the real proposed stylesheets with the real English text. Popup, the button on chat pages, the progress panel and Settings.</p>
+<div class="shot"><img src="mockups.jpg" width="1400" height="3338" alt="Mockups of the new popup, page button, progress panel and settings page in light and dark mode" loading="lazy"></div>
+</div></section>
+
+<section class="band" id="changes" style="padding-top:0"><div class="wrap">
+<h2>What changes, screen by screen</h2>
+<div class="cols">
+<div class="card"><h3>Toolbar popup</h3><ul>
+<li>Logo and a small "chat is open" status at the top.</li>
+<li>"Save this chat" is the one strong button; Copy sits beside it.</li>
+<li>The other actions become a tidy list with icons.</li>
+<li>Settings and the shortcut move to a footer.</li></ul></div>
+<div class="card"><h3>Button on chat pages</h3><ul>
+<li>One pill: the big half saves (same one click), the small half opens the menu.</li>
+<li>The menu gets the logo, file-type tags and a divider.</li>
+<li>Follows your system's light or dark mode.</li></ul></div>
+<div class="card"><h3>Progress panel</h3><ul>
+<li>A thin progress bar under "Files: 6 of 11".</li>
+<li>A clear tick when done; the save path in its own box.</li></ul></div>
+<div class="card"><h3>Settings and other pages</h3><ul>
+<li>Sections become cards; "Save to" becomes a list of choices.</li>
+<li>"Saved" shows as a small toast.</li>
+<li>Choose chats, Choose messages, Search and Takeout get the same buttons, fields and tables.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="review" style="padding-top:0"><div class="wrap">
+<h2>Reviewer's check</h2>
+<p class="mut">I checked the proposal against the code before building it. Five problems were found and fixed; the rest passed.</p>
+<div class="cols">
+<div class="card fix"><h3>Fixed</h3><ul>
+<li>The "select all" box in Choose chats showed empty when only some chats were picked. It now shows a dash.<span class="tag t-fix">fixed</span></li>
+<li>The shortcut hint was cut off with "…" in long languages. It now wraps.<span class="tag t-fix">fixed</span></li>
+<li>The colours were placeholders. They are now the brand colours above.<span class="tag t-fix">fixed</span></li>
+<li>The screens showed a stand-in logo. They now use the C monogram.<span class="tag t-fix">fixed</span></li>
+<li>In the built extension, the shared styles loaded after each page's own styles and would have overridden them. Each page now loads them first.<span class="tag t-fix">fixed</span></li></ul></div>
+<div class="card"><h3>Checked and fine</h3><ul>
+<li>Main buttons still fill their space on every page that has one.<span class="tag t-ok">ok</span></li>
+<li>Checkboxes stay real checkboxes: keyboard, screen readers and Windows high-contrast mode still work.<span class="tag t-ok">ok</span></li>
+<li>The "Saved" toast stays readable by screen readers.<span class="tag t-ok">ok</span></li>
+<li>No text, setting or feature changes: all 1036 tests pass.<span class="tag t-ok">ok</span></li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="social" style="padding-top:0"><div class="wrap">
+<h2>Store and GitHub image</h2>
+<div class="shot"><img src="social-preview.png" width="1280" height="640" alt="ChatIntact banner: logo, name, one-line description and the six supported AI sites" loading="lazy"></div>
+</div></section>
+</body></html>

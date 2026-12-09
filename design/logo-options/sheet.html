@@ -1,0 +1,19 @@
+<!doctype html><html><head><style>
+body{margin:0;font:13px system-ui;background:#fff}
+.row{display:flex;align-items:center;gap:22px;padding:14px 20px;border-bottom:1px solid #ddd}
+.row.dark{background:#202124;color:#eee}
+.name{width:90px;font-weight:600}
+.big{width:128px;height:128px;display:flex;align-items:center;justify-content:center}
+canvas{image-rendering:pixelated}
+</style></head><body>
+<script>
+const names=['monogram','mono-a','mono-b','mono-c'];
+for(const dark of [false,true]){
+ for(const n of names){
+  const r=document.createElement('div');r.className='row'+(dark?' dark':'');
+  r.innerHTML=`<div class=name>${n}</div><div class=big><img src="${n}.svg" width=96 height=96></div><img src="${n}.svg" width=48><img src="${n}.svg" width=32><img src="${n}.svg" width=16>`;
+  for(const s of [16,32]){const c=document.createElement('canvas');c.width=s;c.height=s;c.style.width=(s*4)+'px';c.style.height=(s*4)+'px';const im=new Image();im.onload=()=>c.getContext('2d').drawImage(im,0,0,s,s);im.src=n+'.svg';r.appendChild(c);}
+  document.body.appendChild(r);
+ }
+}
+</script></body></html>

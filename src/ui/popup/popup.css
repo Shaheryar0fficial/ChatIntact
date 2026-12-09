@@ -1,0 +1,319 @@
+/* The shared tokens and components first, so this page's rules come after them. */
+@import '../styles.css';
+
+/*
+ * ChatIntact — toolbar popup (320 px)
+ * Built on src/ui/styles.css (tokens and components).
+ *
+ * Reading order, top to bottom:
+ *   header      logo · ChatIntact · status line (with a state dot)
+ *   this chat   card: Save with files · [Save this chat][Copy] · Choose messages… · result
+ *   project     card, only on a project / notebook page
+ *   many chats  grouped list: Choose chats… · Choose projects/notebooks… · Search the archive
+ *   note format setting row
+ *   footer      Settings · Shortcut: …
+ */
+
+:root {
+  --control-h: 32px; /* popup controls: ≥ 28 px targets, denser than pages */
+  font-size: var(--fs-md);
+}
+
+body {
+  width: 320px;
+}
+
+main {
+  padding: 0 var(--space-4);
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+
+.app-header {
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 14px var(--space-4) 12px;
+  align-items: flex-start;
+}
+
+.app-header .logo {
+  margin-top: 1px;
+}
+
+.app-header .titles {
+  min-width: 0;
+}
+
+.app-header h1 {
+  font-size: 15px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: -0.005em;
+}
+
+/* The tab's state, under the name. The dot is the only colour: ready or not. */
+.status {
+  position: relative;
+  margin: 2px 0 0;
+  padding-left: 13px;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.status::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--muted);
+  opacity: 0.7;
+}
+
+.status.is-ready::before {
+  border-color: var(--ok);
+  background: var(--ok);
+  opacity: 1;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent);
+}
+
+/* ── This chat ─────────────────────────────────────────── */
+
+.this-chat {
+  padding: var(--space-3);
+}
+
+.zip {
+  margin-bottom: 10px;
+  font-size: var(--fs-md);
+}
+
+.chat-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* The one primary action of the popup: a little taller than everything else. */
+.chat-actions .primary {
+  flex: 1;
+  min-height: 36px;
+  font-size: var(--fs-md);
+}
+
+/* As tall as Save, narrower: a quick copy of the note, without its files. */
+.chat-actions .copy {
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  gap: 6px;
+}
+
+.chat-actions .copy:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.chat-actions .copy svg {
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+}
+
+/* Not on a chat: the card stays, quietly, so the popup does not jump around. */
+.this-chat:has(.primary:disabled:not(.is-loading)) .zip {
+  color: var(--muted);
+}
+
+.choose {
+  margin: 10px 0 0;
+  line-height: 1;
+}
+
+.choose .link {
+  font-size: var(--fs-md);
+  text-decoration: none;
+}
+
+.choose .link:hover {
+  text-decoration: underline;
+}
+
+.this-chat .result {
+  margin-top: 10px;
+}
+
+/* ── Project / notebook ────────────────────────────────── */
+
+.project {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+.project > p.muted {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.project .check {
+  margin-bottom: var(--space-2);
+}
+
+.project button {
+  width: 100%;
+}
+
+/* ── Many chats: a grouped list of places to go ────────── */
+
+.bulk {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.bulk > button {
+  position: relative;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 32px 0 12px;
+  border: none;
+  border-radius: 0;
+  background: var(--bg);
+  font-weight: var(--fw-regular);
+  text-align: left;
+}
+
+.bulk > button + button {
+  border-top: 1px solid var(--border);
+}
+
+.bulk > button:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+/* Focus inside the list: drawn inside, so the list's rounded edge never clips it. */
+.bulk > button:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+.bulk > button svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+/* Each row opens a page: a small chevron says so. */
+.bulk > button::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border: solid var(--muted);
+  border-width: 1.5px 1.5px 0 0;
+  transform: translateY(-50%) rotate(45deg);
+  opacity: 0.7;
+  transition: transform var(--dur-1) var(--ease);
+}
+
+.bulk > button:hover::after {
+  transform: translate(2px, -50%) rotate(45deg);
+  opacity: 1;
+}
+
+/* While a bulk export runs the list holds one line: the count and "Open". */
+.bulk p {
+  margin: 0;
+  padding: 9px 12px;
+  background: var(--surface);
+  font-size: var(--fs-md);
+}
+
+.bulk p .link {
+  margin-left: 2px;
+}
+
+/* ── Note format ───────────────────────────────────────── */
+
+.note-format {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0 2px 0 4px;
+  color: var(--muted);
+}
+
+.note-format span {
+  min-width: 0;
+}
+
+.note-format select {
+  flex: 0 1 auto;
+  width: auto;
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 4px 0 8px;
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+
+/* The list is wider than the box and the box sits at the right edge: open leftward,
+   and above it when there is no room below. */
+.note-format select::picker(select) {
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block;
+}
+
+/* ── Footer ────────────────────────────────────────────── */
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 14px calc(-1 * var(--space-4)) 0;
+  padding: 6px var(--space-3) 6px 6px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+footer .settings {
+  min-height: 28px;
+  padding: 0 8px;
+  gap: 6px;
+  font-size: var(--fs-md);
+}
+
+footer .settings svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Wraps rather than cuts off: some languages need two lines. */
+footer .hint {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--fs-sm);
+  text-align: right;
+}
+
+/* ── Platform access (DeepSeek) ────────────────────────── */
+
+.access {
+  margin: 0 0 var(--space-3);
+}
+
+.access .primary {
+  width: 100%;
+}

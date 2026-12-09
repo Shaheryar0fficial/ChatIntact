@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "ChatIntact"
+  },
+  "extStoreName": {
+    "message": "ChatIntact: ChatGPT-, Claude- und Gemini-Chats mit Dateien exportieren"
+  },
+  "extDescription": {
+    "message": "Speichert Chats und Projekte aus ChatGPT, Claude, Gemini, Grok und DeepSeek als Markdown mit allen Dateien. Ohne Konto, Open Source."
+  }
+}

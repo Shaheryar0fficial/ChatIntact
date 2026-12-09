@@ -1,0 +1,66 @@
+'name': 'Bug report'
+'description': 'A chat or file was not saved, or was saved wrongly'
+'labels': ['bug']
+'body':
+  - type: 'markdown'
+    attributes:
+      value: '**Keep private things out of this report.** It is public, so do not paste chat text, file names, account details, tokens or cookies. Describe the problem in general words, or reproduce it with a chat you made up.'
+  - type: 'dropdown'
+    id: 'service'
+    attributes:
+      label: 'Which service?'
+      options:
+        [
+          'ChatGPT',
+          'Claude',
+          'Gemini',
+          'Google AI Studio',
+          'Grok',
+          'DeepSeek',
+          'More than one',
+          'None of them',
+        ]
+    validations: { required: true }
+  - type: 'dropdown'
+    id: 'action'
+    attributes:
+      label: 'What were you saving?'
+      options:
+        - 'The chat I had open (button, shortcut or menu)'
+        - 'Chats picked on the export page'
+        - 'A project or a notebook'
+        - 'Search or Google Takeout'
+        - 'Something else'
+    validations: { required: true }
+  - type: 'input'
+    id: 'extension-version'
+    attributes:
+      {
+        label: 'ChatIntact version',
+        description: 'Shown on chrome://extensions',
+        placeholder: '0.1.0',
+      }
+    validations: { required: true }
+  - type: 'input'
+    id: 'environment'
+    attributes:
+      { label: 'Chrome version and operating system', placeholder: 'Chrome 141 on Windows 11' }
+    validations: { required: true }
+  - type: 'textarea'
+    id: 'problem'
+    attributes: { label: 'What went wrong, and what did you expect to happen?' }
+    validations: { required: true }
+  - type: 'textarea'
+    id: 'reproduce'
+    attributes:
+      label: 'How can it be reproduced?'
+      placeholder: |
+        1. Open a chat that has an uploaded PDF
+        2. Press "Save this chat"
+        3. See what happens
+  - type: 'textarea'
+    id: 'message'
+    attributes:
+      label: 'Error text or export report'
+      description: 'The message shown in the popup or the page panel, or the relevant lines of the `_reports/` file. Take out chat titles and file names first.'
+      render: 'text'

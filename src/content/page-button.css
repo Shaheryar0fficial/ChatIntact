@@ -1,0 +1,265 @@
+/*
+ * ChatIntact — floating button + menu on chat pages
+ * Loaded into the Shadow DOM of src/content/page-button.tsx.
+ *
+ * Runs inside ChatGPT, Claude, Gemini, Grok, DeepSeek: nothing is inherited
+ * (:host { all: initial }) and every token is defined here, light and dark.
+ * No images, no data: URIs (some sites' CSP would block them), no web fonts.
+ *
+ * Arrangement (same two actions, same positions, same z-index):
+ *
+ *            ┌──────────────────────────┐
+ *            │ ◆ ChatIntact             │  menu-head (optional markup)
+ *            │ Save chat with files .zip│
+ *            │ Save text only       .md │
+ *            │ ──────────────────────── │  sep (optional markup)
+ *            │ Choose messages…         │
+ *            │ Copy as Markdown         │
+ *            └──────────────────────────┘
+ *                         ┌────┬──────┐
+ *                         │ ⋯  │  ⤓   │   .more (36×44) joined to .round (44×44)
+ *                         └────┴──────┘   one pill, bottom-right 20 px
+ *
+ * The two buttons stay separate <button>s with position: fixed, exactly as now;
+ * they only touch, and their outer corners are rounded, so they read as one
+ * split button: the big half saves with files, the small half opens the menu.
+ */
+
+:host {
+  all: initial;
+}
+
+:host {
+  /* Colour — light. ChatIntact brand. */
+  --bg: #ffffff;
+  --surface: #f6f7f9;
+  --surface-2: #eef0f3;
+  --text: #15171c;
+  --muted: #5a6170;
+  --border: #dde0e5;
+  --accent: #0a7655;
+  --accent-hover: #075e44;
+  --accent-text: #ffffff;
+  --accent-soft: #e3f6ee;
+  --focus-ring: #0e9f72;
+
+  --shadow-pill: 0 6px 20px rgb(16 24 40 / 0.16), 0 1px 3px rgb(16 24 40 / 0.1);
+  --shadow-menu: 0 16px 40px rgb(16 24 40 / 0.16), 0 2px 8px rgb(16 24 40 / 0.08);
+  --font:
+    13px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --pill-h: 44px;
+  --edge: 20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :host {
+    /* Colour — dark. ChatIntact brand. */
+    --bg: #171a1f;
+    --surface: #20242b;
+    --surface-2: #2a2f37;
+    --text: #e8ebef;
+    --muted: #9ba3af;
+    --border: #353b45;
+    --accent: #45e0a8;
+    --accent-hover: #6ee9bd;
+    --accent-text: #06251a;
+    --accent-soft: #12322a;
+    --focus-ring: #45e0a8;
+
+    --shadow-pill: 0 8px 24px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
+    --shadow-menu: 0 18px 44px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);
+  }
+}
+
+/* ── The split pill ──────────────────────────────────────── */
+
+.round,
+.more {
+  position: fixed;
+  bottom: var(--edge);
+  z-index: 2147483646;
+  box-sizing: border-box;
+  height: var(--pill-h);
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--shadow-pill);
+  font: var(--font);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 120ms var(--ease),
+    color 120ms var(--ease);
+}
+
+/* Save with files: the big half, on the right. */
+.round {
+  right: var(--edge);
+  width: 48px;
+  border-radius: 0 22px 22px 0;
+  color: var(--accent);
+  clip-path: inset(-24px -24px -24px 0); /* no shadow over the seam */
+}
+
+/* More choices: the small half, on the left, sharing the pill's shadow. */
+.more {
+  right: calc(var(--edge) + 48px - 1px);
+  width: 36px;
+  border-radius: 22px 0 0 22px;
+  color: var(--muted);
+  clip-path: inset(-24px 0 -24px -24px); /* no shadow over the seam */
+}
+
+.round:hover {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+.more:hover,
+.more[aria-expanded='true'] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.round:active,
+.more:active {
+  background: var(--surface-2);
+}
+
+.round:focus-visible,
+.more:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -4px;
+}
+
+.round svg {
+  width: 20px;
+  height: 20px;
+}
+
+.more svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ── The menu, above the pill ────────────────────────────── */
+
+.menu {
+  position: fixed;
+  right: var(--edge);
+  bottom: calc(var(--edge) + var(--pill-h) + 8px);
+  z-index: 2147483646;
+  box-sizing: border-box;
+  min-width: 248px;
+  max-width: calc(100vw - 2 * var(--edge));
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: var(--shadow-menu);
+  font: var(--font);
+  transform-origin: bottom right;
+  animation: ci-menu-in 140ms var(--ease);
+}
+
+/* Optional header (logo mark + product name), aria-hidden, not a menu item. */
+.menu-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.menu-head svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text);
+}
+
+.menu button {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu button:hover,
+.menu button:focus-visible {
+  background: var(--surface-2);
+}
+
+.menu button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* The first item is what the round button does: marked as the default. */
+.menu button:first-of-type {
+  font-weight: 600;
+}
+
+/* What the save makes: .zip, .md … */
+.menu .ext {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font: 500 11px/1.5 var(--mono);
+}
+
+/* Optional divider between the saves and the other two choices. */
+.menu .sep {
+  height: 1px;
+  margin: 5px 4px;
+  background: var(--border);
+}
+
+@keyframes ci-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .round,
+  .more {
+    transition: none;
+  }
+
+  .menu {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .round,
+  .more,
+  .menu {
+    border-color: CanvasText;
+  }
+}

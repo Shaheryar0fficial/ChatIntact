@@ -1,0 +1,848 @@
+/*
+ * ChatIntact — tokens and components
+ * Drop-in proposal for src/ui/styles.css (imported by every extension page:
+ * popup, settings, Choose chats, Choose messages, Search, Takeout).
+ *
+ * 1. Tokens       colour, type, space, radius, elevation, motion
+ * 2. Base         document, headings, text helpers
+ * 3. Components   buttons, form controls, check/radio, notice, result, path,
+ *                 card, app header, app footer, spinner, progress, details, kbd
+ * 4. Motion       reduced-motion overrides, keyframes
+ *
+ * Colours come from the ChatIntact brand (ink, white, mint #45E0A8). Every
+ * pair used for text meets WCAG AA; nothing else in this file names a colour.
+ * --primary fills the one main button (ink in light, mint in dark); --accent is
+ * for links, selection and focus.
+ */
+
+/* ───────────────────────────── 1. Tokens ───────────────────────────── */
+
+:root {
+  color-scheme: light dark;
+
+  /* Colour — light. ChatIntact brand. */
+  --bg: #F6F7F9;
+  --surface: #FFFFFF;
+  --surface-2: #EEF0F3;
+  --text: #15171C;
+  --muted: #5A6170;
+  --border: #DDE0E5;
+  --accent: #0A7655;
+  --accent-hover: #075E44;
+  --accent-text: #FFFFFF;
+  --accent-soft: #E3F6EE;
+  --ok: #14773C;
+  --warn: #A35A00;
+  --warn-bg: #FDF2E3;
+  --warn-text: #7A3F00;
+  --error: #B42318;
+  --focus-ring: #0E9F72;
+  --border-strong: #8B929D; /* form-control edges, ≥ 3:1 */
+  --primary: #16181D; /* button.primary: ink in light */
+  --primary-hover: #2C303A;
+  --primary-text: #FFFFFF;
+
+  /* Type — system fonts only. */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, monospace;
+  --fs-xs: 11px; /* badges, extension tags */
+  --fs-sm: 12px; /* hints, meta, paths */
+  --fs-md: 13px; /* popup body, buttons in the popup */
+  --fs-base: 14px; /* page body */
+  --fs-lg: 16px; /* section titles on pages */
+  --fs-xl: 22px; /* page titles */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --lh-tight: 1.3;
+  --lh: 1.5;
+
+  /* Space — a 4 px grid. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+
+  /* Shape. */
+  --radius-sm: 6px; /* chips, checkboxes, menu items */
+  --radius: 8px; /* buttons, inputs */
+  --radius-lg: 12px; /* cards, lists, panels */
+  --radius-pill: 999px;
+
+  /* Control sizes. Pages use 36 px; the popup sets 32 px (popup.css). */
+  --control-h: 36px;
+  --control-h-sm: 28px;
+
+  /* Elevation. */
+  --shadow-1: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-2: 0 4px 12px rgb(16 24 40 / 0.08), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-3: 0 16px 40px rgb(16 24 40 / 0.14), 0 2px 8px rgb(16 24 40 / 0.08);
+
+  /* Motion. */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-1: 120ms;
+  --dur-2: 180ms;
+
+  font: var(--fs-base) / var(--lh) var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Colour — dark. ChatIntact brand. */
+    --bg: #0F1114;
+    --surface: #171A1F;
+    --surface-2: #20242B;
+    --text: #E8EBEF;
+    --muted: #9BA3AF;
+    --border: #2A2F37;
+    --accent: #45E0A8;
+    --accent-hover: #6EE9BD;
+    --accent-text: #06251A;
+    --accent-soft: #12322A;
+    --ok: #4ADE80;
+    --warn: #F0A94B;
+    --warn-bg: #2E2213;
+    --warn-text: #F5CF97;
+    --error: #F48C7F;
+    --focus-ring: #45E0A8;
+    --border-strong: #5F6773;
+    --primary: #45E0A8; /* button.primary: mint in dark */
+    --primary-hover: #6EE9BD;
+    --primary-text: #06251A;
+
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-2: 0 4px 14px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.4);
+    --shadow-3: 0 18px 44px rgb(0 0 0 / 0.55), 0 2px 8px rgb(0 0 0 / 0.4);
+  }
+}
+
+/* ───────────────────────────── 2. Base ───────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+h1 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin: var(--space-7) 0 var(--space-3);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+p {
+  margin: 0 0 var(--space-2);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+small {
+  font-size: var(--fs-sm);
+}
+
+/* One focus style everywhere: a solid ring outside the control. Outlines (not
+   box-shadows) so Windows high-contrast mode still shows them. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Text helpers — still plain coloured text; .result turns them into a block. */
+.muted {
+  color: var(--muted);
+}
+
+.ok {
+  color: var(--ok);
+}
+
+.error {
+  color: var(--error);
+}
+
+.warn {
+  color: var(--warn-text);
+}
+
+.hint {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.failures {
+  margin: var(--space-2) 0 0;
+  padding: 0 0 0 18px;
+  font-size: var(--fs-sm);
+  color: var(--warn-text);
+  overflow-wrap: anywhere;
+}
+
+.failures li + li {
+  margin-top: 2px;
+}
+
+.failures code,
+code,
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+kbd {
+  display: inline-block;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--surface);
+  line-height: 1.5;
+}
+
+/* ───────────────────────────── 3. Components ───────────────────────────── */
+
+/* 3.1 Buttons
+ * button            secondary (default): quiet fill, hairline border
+ * button.primary    one per surface: the action the screen is for
+ * button.ghost      no fill until hover (footer "Settings", toolbars)
+ * button.link       text-only action, accent colour
+ * button.icon-btn   square, icon only (needs aria-label)
+ * .is-loading / [aria-busy='true']  spinner before the label
+ */
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: var(--fw-medium);
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease);
+}
+
+button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+button:active:not(:disabled) {
+  background: color-mix(in srgb, var(--surface-2) 92%, var(--text) 8%);
+}
+
+button svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+button.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text);
+  box-shadow: var(--shadow-1);
+}
+
+button.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+button.primary:active:not(:disabled) {
+  background: var(--primary-hover);
+  box-shadow: none;
+}
+
+button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+button.ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+button.link {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: none;
+  color: var(--accent);
+  font-weight: var(--fw-medium);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  white-space: normal;
+}
+
+button.link:hover:not(:disabled) {
+  background: none;
+  color: var(--accent-hover);
+  text-decoration-color: currentColor;
+}
+
+button.icon-btn {
+  width: var(--control-h);
+  padding: 0;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+/* A disabled primary turns neutral instead of a faded accent, so it never
+   reads as "available, just quieter" (most visible in dark mode). */
+button.primary:disabled:not(.is-loading):not([aria-busy='true']) {
+  border-color: var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Loading: the label stays (it already says "Saving…"); a spinner leads it. */
+button.is-loading,
+button[aria-busy='true'] {
+  cursor: progress;
+  opacity: 1;
+}
+
+button.is-loading::before,
+button[aria-busy='true']::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ci-spin 0.75s linear infinite;
+}
+
+/* 3.2 Text inputs and select */
+
+input[type='text'],
+input[type='number'],
+input[type='url'],
+input[type='password'],
+input[type='search'],
+input[type='date'],
+select,
+textarea {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  transition:
+    border-color var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease);
+}
+
+textarea {
+  padding: 8px 10px;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+input:hover:not(:disabled):not(:focus),
+select:hover:not(:disabled):not(:focus),
+textarea:hover:not(:disabled):not(:focus) {
+  border-color: color-mix(in srgb, var(--border) 70%, var(--text) 30%);
+}
+
+/* Fields show focus with the border plus the ring, so it reads as "typing here". */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent);
+  outline-offset: 1px;
+}
+
+/* The native arrow is kept: it follows color-scheme and needs no image. */
+select {
+  padding-right: 6px;
+  cursor: pointer;
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  background: var(--surface);
+}
+
+/* 3.3 Checkbox and radio — native inputs, redrawn; still the same <input>. */
+
+input[type='checkbox'],
+input[type='radio'] {
+  appearance: none;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg);
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease);
+}
+
+input[type='checkbox'] {
+  border-radius: 4px;
+}
+
+input[type='radio'] {
+  border-radius: 50%;
+}
+
+input[type='checkbox']::after {
+  content: '';
+  width: 9px;
+  height: 5px;
+  margin-top: -2px;
+  border: solid var(--accent-text);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg) scale(0);
+  transition: transform var(--dur-1) var(--ease);
+}
+
+input[type='radio']::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-text);
+  transform: scale(0);
+  transition: transform var(--dur-1) var(--ease);
+}
+
+input[type='checkbox']:hover:not(:disabled),
+input[type='radio']:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+input[type='checkbox']:checked,
+input[type='radio']:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+input[type='checkbox']:checked::after {
+  transform: rotate(-45deg) scale(1);
+}
+
+/* Some rows chosen ("select all" in Choose chats): a dash, not an empty box. */
+input[type='checkbox']:indeterminate {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+input[type='checkbox']:indeterminate::after {
+  width: 8px;
+  height: 0;
+  margin-top: 0;
+  border-width: 0 0 2px;
+  transform: none;
+}
+
+input[type='radio']:checked::after {
+  transform: scale(1);
+}
+
+input[type='checkbox']:disabled,
+input[type='radio']:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+@media (forced-colors: active) {
+  input[type='checkbox'],
+  input[type='radio'] {
+    appearance: auto;
+  }
+}
+
+/* 3.4 Field layouts */
+
+label.field,
+div.field {
+  display: block;
+  margin-bottom: var(--space-5);
+}
+
+label.field > span {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+}
+
+label.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: var(--space-4);
+  cursor: pointer;
+}
+
+label.check > span {
+  min-width: 0;
+}
+
+label.check .hint {
+  margin-top: 2px;
+}
+
+/* 3.5 Notice — warnings that ask for something (folder access, Brave). */
+
+.notice {
+  margin: var(--space-3) 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.notice p:last-child {
+  margin-bottom: 0;
+}
+
+/* The request for a platform's sites (DeepSeek), before anything else works there. */
+.access {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-soft);
+}
+
+.access p {
+  margin: 0 0 10px;
+}
+
+.access .result {
+  margin: 10px 0 0;
+}
+
+/* 3.6 Result block — what was saved, where, or why not.
+ * Used as <p class="result ok|warn|error|muted">. Text stays --text for
+ * legibility; colour lives in the left rule, the tint and the leading mark. */
+
+.result {
+  position: relative;
+  margin: var(--space-3) 0 0;
+  padding: 10px 12px 10px 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-md);
+  line-height: 1.45;
+}
+
+.result::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 12px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.result.ok {
+  border-color: color-mix(in srgb, var(--ok) 35%, var(--border));
+  background: color-mix(in srgb, var(--ok) 8%, var(--bg));
+}
+
+.result.ok::before {
+  background: var(--ok);
+}
+
+/* The check inside the dot: drawn, no image. */
+.result.ok::after {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 16px;
+  width: 6px;
+  height: 3.5px;
+  border: solid var(--bg);
+  border-width: 0 0 1.75px 1.75px;
+  transform: rotate(-45deg);
+}
+
+.result.warn {
+  border-color: color-mix(in srgb, var(--warn) 35%, var(--border));
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.result.warn::before,
+.result.error::before {
+  content: '!' / '';
+  display: grid;
+  place-content: center;
+  color: var(--bg);
+  font: 700 10px/1 var(--font-sans);
+}
+
+.result.warn::before {
+  background: var(--warn);
+}
+
+.result.error {
+  border-color: color-mix(in srgb, var(--error) 35%, var(--border));
+  background: color-mix(in srgb, var(--error) 7%, var(--bg));
+}
+
+.result.error::before {
+  background: var(--error);
+}
+
+/* A stop the user chose (cancelled dialog): no alarm, no mark. */
+.result.muted {
+  padding-left: 12px;
+  color: var(--muted);
+}
+
+.result.muted::before {
+  display: none;
+}
+
+/* 3.7 Path — where a file went. An inline mono chip; on its own line in results. */
+
+.path {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.result .path {
+  display: block;
+  margin-top: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  line-height: 1.45;
+}
+
+/* 3.8 Card / section */
+
+.card {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.card > :last-child {
+  margin-bottom: 0;
+}
+
+.section-title {
+  margin: var(--space-7) 0 var(--space-3);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+
+/* 3.9 App header — logo mark + product name (+ optional status line). */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The app icon itself (dark tile, white C, mint dot); the ring keeps its edge on dark pages. */
+.app-header .logo {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.app-header h1 {
+  margin: 0;
+}
+
+/* 3.10 App footer — quiet band at the bottom of a surface. */
+
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* 3.11 Spinner (stand-alone) and the native progress bar */
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: ci-spin 0.8s linear infinite;
+  vertical-align: -2px;
+}
+
+progress {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+progress::-webkit-progress-bar {
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+}
+
+progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: var(--radius-pill);
+  transition: width var(--dur-2) var(--ease);
+}
+
+/* 3.12 Disclosure */
+
+details {
+  margin-top: var(--space-3);
+}
+
+summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: var(--fw-medium);
+  border-radius: 4px;
+}
+
+summary:hover {
+  color: var(--text);
+}
+
+details[open] summary {
+  margin-bottom: var(--space-2);
+}
+
+/* 3.13 Highlight inside search results */
+
+mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: inherit;
+}
+
+/* ───────────────────────────── 4. Motion ───────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  /* A spinner that cannot spin still says "working": a static ring with a gap. */
+  .spinner,
+  button.is-loading::before,
+  button[aria-busy='true']::before {
+    animation: none !important;
+  }
+}
+
+@keyframes ci-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

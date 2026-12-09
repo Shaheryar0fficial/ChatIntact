@@ -1,0 +1,40 @@
+Exportez vos chats IA avec tous leurs fichiers. ChatIntact enregistre vos conversations ChatGPT, Claude, Gemini, Grok et DeepSeek sur votre ordinateur en Markdown, HTML, Word ou JSON, et range les fichiers de chaque chat à côté de la note, dans leur format d'origine.
+
+La plupart des outils d'export copient seulement le texte. ChatIntact garde le chat intact : vos fichiers envoyés, documents, code écrit par le modèle, artefacts Claude, canevas ChatGPT et images générées.
+
+★ CE QUE VOUS POUVEZ ENREGISTRER
+• Le chat ouvert, en un clic ou avec Alt+Maj+S (Option+Maj+S sur Mac).
+• Seulement certains messages : les vôtres, les réponses de l'IA ou ceux que vous cochez.
+• Des centaines de chats d'un coup : filtrez par date, projet ou titre, sélectionnez tout, enregistrez. L'export tourne en arrière-plan et peut sauter les chats déjà enregistrés : idéal pour une sauvegarde régulière.
+• Les projets avec leurs instructions, fichiers et chats, et les notebooks Gemini avec leurs chats.
+• Les chats Google AI Studio, avec leurs fichiers Drive.
+
+★ CE QUE VOUS OBTENEZ
+• Toute la conversation, avec le raisonnement, les recherches web et les appels d'outils en blocs repliables.
+• Du Markdown avec propriétés YAML (titre, dates, modèle, projet), prêt pour Obsidian ou toute app de notes.
+• Ou une page HTML qui s'imprime en PDF, un document Word avec les images, ou du JSON.
+• Un guide READ ME FIRST avec chaque chat, pour confier tout le dossier à une autre IA et reprendre là où vous en étiez.
+• Un .zip par export dans Téléchargements, ou les fichiers directement dans le dossier de votre choix.
+
+★ CONÇU POUR OBSIDIAN
+• Choisissez votre coffre comme dossier, ou connectez le plugin Local REST API.
+• Les notes suivent les réglages de pièces jointes et de liens du coffre, et les images s'affichent dans la note.
+• Enregistrez un chat à nouveau : sa note est mise à jour et garde vos propriétés et vos notes.
+
+★ LE RETROUVER PLUS TARD
+• Recherche dans l'archive : tous les chats enregistrés de tous les services à la fois, avec le texte des fichiers Word, Excel et PowerPoint, sur votre ordinateur.
+• L'historique Gemini au-delà de sa limite de 1 000 chats, via sa propre recherche ou un fichier Takeout.
+
+★ PRIVÉ PAR CONCEPTION
+• Pas de compte, pas de serveur, pas d'analyse. Vos chats vont du service à votre disque, et nulle part ailleurs.
+• L'extension utilise votre session ouverte, comme la page du service, et ne voit jamais votre mot de passe.
+• Gratuit et open source (AGPL-3.0) : https://github.com/Shaheryar0fficial/ChatIntact
+
+★ POURQUOI GARDER UNE COPIE
+• Les chats sont supprimés, perdus avec un compte ou bloqués par un changement d'abonnement.
+• Votre app de notes peut les rechercher et les relier ; une fenêtre de chat, non.
+• Emportez votre historique vers un autre service, ou sauvegardez-le avant de faire le ménage.
+
+L'interface est en anglais et en russe.
+
+ChatIntact est un projet indépendant. Il n'est ni affilié, ni approuvé, ni sponsorisé par OpenAI, Anthropic, Google, xAI ou DeepSeek. ChatGPT, Claude, Gemini, Grok et DeepSeek sont des marques de leurs propriétaires. ChatIntact utilise les interfaces web des services, qui peuvent changer à tout moment ; utilisez-le conformément aux conditions de chaque service.

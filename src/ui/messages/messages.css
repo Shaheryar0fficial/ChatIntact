@@ -1,0 +1,131 @@
+@import '../styles.css';
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) 120px;
+}
+
+h1 {
+  margin-bottom: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: var(--space-4) 0 var(--space-3);
+}
+
+.tools button {
+  min-height: var(--control-h-sm);
+  height: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-md);
+}
+
+ul.messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+ul.messages li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+}
+
+ul.messages li:last-child {
+  border-bottom: none;
+}
+
+ul.messages li.assistant {
+  background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+}
+
+ul.messages li:hover {
+  background: var(--surface);
+}
+
+ul.messages li.chosen,
+ul.messages li.chosen:hover {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+ul.messages li input[type='checkbox'] {
+  flex: none;
+  margin-top: 3px;
+}
+
+ul.messages .body {
+  flex: 1;
+  min-width: 0;
+}
+
+.who {
+  margin-right: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+li.user .who {
+  color: var(--accent);
+}
+
+.body > span.muted {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.text {
+  display: -webkit-box;
+  margin: var(--space-1) 0 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.files {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-sm);
+}
+
+.outcome {
+  margin-top: var(--space-4);
+}
+
+.actions {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) max(20px, calc((100vw - 860px) / 2 + 20px));
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.actions .count {
+  margin: 0 auto 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions .check {
+  margin: 0;
+}

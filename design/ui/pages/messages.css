@@ -1,0 +1,141 @@
+/*
+ * Choose messages — proposal for src/ui/messages/messages.css
+ * A conversation-like list: rows with a role label, chosen rows tinted with an
+ * accent rule on the left, quick-select chips, a raised sticky action bar.
+ */
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) 120px;
+}
+
+h1 {
+  margin-bottom: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+/* All · None · Mine · Replies: small chips. */
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: var(--space-4) 0 var(--space-3);
+}
+
+.tools button {
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-md);
+}
+
+.messages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.messages li {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--dur-1) var(--ease);
+}
+
+.messages li:last-child {
+  border-bottom: none;
+}
+
+.messages li:hover {
+  background: var(--surface);
+}
+
+/* Replies sit on a faint surface: the list reads as a conversation. */
+.messages li.assistant {
+  background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+}
+
+.messages li.chosen {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.messages input {
+  flex: none;
+  margin-top: 3px;
+}
+
+.messages .body {
+  min-width: 0;
+}
+
+.messages .who {
+  margin-right: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+}
+
+.messages .user .who {
+  color: var(--accent);
+}
+
+.messages .body > .muted {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.messages .text {
+  margin: 4px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.messages .files {
+  margin: 4px 0 0;
+  font-size: var(--fs-sm);
+}
+
+.actions {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--space-3) max(20px, calc((100vw - 860px) / 2 + 20px));
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.actions > * {
+  margin: 0;
+}
+
+.actions .count {
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions button.primary {
+  min-width: 160px;
+}
+
+.outcome {
+  margin-top: var(--space-4);
+}

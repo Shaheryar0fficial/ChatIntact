@@ -1,0 +1,4 @@
+# Formatting options shared by every file in the project.
+singleQuote: true
+trailingComma: all
+printWidth: 100

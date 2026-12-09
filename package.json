@@ -1,0 +1,71 @@
+{
+  "name": "chatintact",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome extension that exports ChatGPT, Claude, Gemini, AI Studio, Grok and DeepSeek chats to Markdown, HTML, Word or JSON with every file, locally",
+  "license": "AGPL-3.0-or-later",
+  "author": "Shaheryar Siddiqui",
+  "homepage": "https://github.com/Shaheryar0fficial/ChatIntact#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Shaheryar0fficial/ChatIntact.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Shaheryar0fficial/ChatIntact/issues"
+  },
+  "keywords": [
+    "chrome-extension",
+    "chatgpt-export",
+    "claude-export",
+    "gemini-export",
+    "ai-chat-export",
+    "markdown",
+    "obsidian",
+    "backup",
+    "chat-history"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite --config vite.config.ts",
+    "build": "vite build --config vite.config.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
+    "lint": "npx --no-install eslint .",
+    "format": "npx --no-install prettier --write .",
+    "format:check": "npx --no-install prettier --check .",
+    "test": "vitest run --config vitest.config.ts",
+    "test:watch": "vitest --config vitest.config.ts",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "icons": "node ./scripts/make-icons.mjs",
+    "locales": "python3 ./scripts/locales.py"
+  },
+  "dependencies": {
+    "fflate": ">=0.8.3 <0.9.0",
+    "marked": "=18.1.0",
+    "preact": ">=10.29.8 <11.0.0",
+    "zod": ">=4.6.6 <4.7.0"
+  },
+  "devDependencies": {
+    "@babel/core": ">=7.29.7 <8.0.0",
+    "@crxjs/vite-plugin": ">=2.7.1 <3.0.0",
+    "@eslint/js": ">=10.0.1 <11.0.0",
+    "@preact/preset-vite": ">=2.10.6 <3.0.0",
+    "@testing-library/preact": ">=3.2.4 <4.0.0",
+    "@types/chrome": ">=0.3.5 <0.4.0",
+    "@types/node": ">=22.20.5 <23.0.0",
+    "eslint": ">=10.12.0 <11.0.0",
+    "eslint-config-prettier": ">=10.1.8 <11.0.0",
+    "globals": ">=17.13.0 <18.0.0",
+    "happy-dom": ">=21.0.4 <22.0.0",
+    "prettier": ">=3.9.10 <4.0.0",
+    "typescript": ">=6.0.3 <6.1.0",
+    "typescript-eslint": ">=8.71.2 <9.0.0",
+    "vite": ">=8.3.4 <9.0.0",
+    "vitest": ">=5.0.4 <6.0.0"
+  },
+  "overrides": {
+    "minimatch": ">=11.0.10 <12.0.0"
+  }
+}

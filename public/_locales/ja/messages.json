@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "ChatIntact"
+  },
+  "extStoreName": {
+    "message": "ChatIntact：ChatGPT・Claude・Gemini のチャットをファイルごとエクスポート"
+  },
+  "extDescription": {
+    "message": "ChatGPT・Claude・Gemini・Grok・DeepSeek のチャットとプロジェクトを、すべてのファイルごと Markdown で保存。アカウント不要、サーバーなし、オープンソース。"
+  }
+}

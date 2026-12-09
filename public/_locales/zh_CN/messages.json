@@ -1,0 +1,11 @@
+{
+  "extName": {
+    "message": "ChatIntact"
+  },
+  "extStoreName": {
+    "message": "ChatIntact：导出 ChatGPT、Claude 和 Gemini 聊天及全部文件"
+  },
+  "extDescription": {
+    "message": "将 ChatGPT、Claude、Gemini、Grok 和 DeepSeek 的聊天与项目连同所有文件保存为 Markdown。无需账号，无服务器，开源。"
+  }
+}

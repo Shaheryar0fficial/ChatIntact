@@ -1,0 +1,40 @@
+Export your AI chats with every file in them. ChatIntact saves conversations from ChatGPT, Claude, Gemini, Grok and DeepSeek to your own computer as Markdown, HTML, Word or JSON, and keeps the files of each chat next to the note in their original format.
+
+Most exporters copy the text and drop the rest. ChatIntact keeps the chat intact: your uploads, documents, code the model wrote, Claude artifacts, ChatGPT canvases and generated images.
+
+★ WHAT YOU CAN SAVE
+• The chat you're reading, in one click or with Alt+Shift+S (Option+Shift+S on a Mac).
+• Only some messages: yours, the AI's replies, or any you tick.
+• Hundreds of chats at once: filter by date, project or title, select them all, save. It runs in the background and can skip chats you already saved, so it works as a regular backup.
+• Projects with their instructions, files and chats, and Gemini notebooks with their chats.
+• Google AI Studio chats, with their files from Drive.
+
+★ WHAT YOU GET
+• The full conversation, with thinking, web searches and tool calls as collapsible blocks.
+• Markdown with YAML properties (title, dates, model, project), ready for Obsidian or any notes app.
+• Or an HTML page that prints to PDF, a Word document with the images inside, or JSON.
+• A READ ME FIRST guide with each chat, so you can hand the whole folder to another AI and carry on where you left off.
+• One .zip per export in Downloads, or files written straight into a folder you choose.
+
+★ MADE FOR OBSIDIAN
+• Pick your vault as the folder, or connect the Local REST API plugin.
+• Notes follow your vault's attachment and link settings, and images show in the note.
+• Save a chat again and its note updates, keeping the properties and notes you added.
+
+★ FIND IT LATER
+• Search the archive: search every saved chat from every service at once, including the text of Word, Excel and PowerPoint files, on your computer.
+• Gemini history past its 1,000-chat list, through its own search or a Takeout file.
+
+★ PRIVATE BY DESIGN
+• No account, no server, no analytics. Your chats go from the service to your disk and nowhere else.
+• It uses your existing sign-in, the way the service's own page does, and never sees your password.
+• Free and open source (AGPL-3.0): https://github.com/Shaheryar0fficial/ChatIntact
+
+★ WHY KEEP A COPY
+• Chats get deleted, lost with an account, or locked behind a plan change.
+• Your notes app can search and link them; a chat window can't.
+• Move your history between services, or back it up before you clean up.
+
+The interface is in English and Russian.
+
+ChatIntact is an independent project. It is not affiliated with, endorsed by or sponsored by OpenAI, Anthropic, Google, xAI or DeepSeek. ChatGPT, Claude, Gemini, Grok and DeepSeek are trademarks of their owners. ChatIntact uses the services' web interfaces, which can change at any time; use it in line with each service's terms.

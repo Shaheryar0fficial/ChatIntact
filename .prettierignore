@@ -1,0 +1,14 @@
+# Build output, dependencies and the generated lock file
+dist/
+coverage/
+**/node_modules/
+**/package-lock.json
+
+# Generated or recorded material
+/docs/spec.md
+/tests/fixtures/
+/docs/gemini-export-findings.md
+/src/search/snowball/
+
+# Design working files (mockups, logo sheets, proposal page)
+design/

@@ -1,0 +1,50 @@
+# Continuous integration: checks every pull request and every push to main.
+name: CI
+
+on:
+  pull_request: # all pull requests, from any branch
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read # the job only needs the source
+
+jobs:
+  check:
+    name: Type-check, lint, test and build
+    runs-on: ubuntu-latest # GitHub-hosted Ubuntu runner
+    steps:
+      - name: Get the source
+        uses: actions/checkout@v5
+
+      - name: Set up Node from .nvmrc
+        uses: actions/setup-node@v5
+        with:
+          cache: npm
+          node-version-file: .nvmrc # follow the pinned local version
+
+      - name: Install dependencies
+        run: npm ci
+
+      # These three gates run in order and the step stops at the first failure.
+      - name: Type-check, lint and check formatting
+        run: |
+          npm run typecheck
+          npm run lint
+          npm run format:check
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build the extension
+        run: npm run build
+
+      # Keep the built extension so a reviewer can download it from the run.
+      - name: Keep the built extension
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatintact-${{ github.sha }} # one artifact per commit
+          path: dist/ # the built extension
+          if-no-files-found: error # a missing build is a failure
+          retention-days: 30 # one month
